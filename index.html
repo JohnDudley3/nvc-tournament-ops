@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NVC Tournament Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700;800&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #1B73BB;
+      --blue-dark: #145a94;
+      --navy: #0a2540;
+      --ink: #000000;
+      --muted: #555555;
+      --bg: #F4F4F4;
+      --surface: #FFFFFF;
+      --border: #E0E4E8;
+      --green-bg: #E6F4EA;
+      --green-ink: #137333;
+      --amber-bg: #FEF7E0;
+      --amber-ink: #B06000;
+      --red-bg: #FCE8E6;
+      --red-ink: #C5221F;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .heading { font-family: 'Figtree', system-ui, sans-serif; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-family: 'Figtree', sans-serif; }
+    .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+    .nav-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #B0B8C1; }
+    .pill.active { background: #EBF3FA; border-color: var(--blue); color: var(--blue); font-weight: 600; }
+    .pill.active .dot { background: var(--blue); }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      background: linear-gradient(95deg, #071e36 0%, #0d3b66 42%, rgba(27,115,187,0.22) 72%, rgba(27,115,187,0.08) 100%),
+                  url('assets/nvc-app-hero.jpeg') center/cover no-repeat;
+      color: #FFFFFF;
+      padding: 44px 28px;
+      min-height: 290px;
+      display: flex;
+      align-items: center;
+    }
+    .hero-inner { max-width: 1120px; width: 100%; margin: 0 auto; }
+    .hero-eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.88; font-weight: 600; margin-bottom: 6px; }
+    .hero h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.03; font-weight: 800; text-transform: uppercase; margin-bottom: 10px; }
+    .hero p { font-size: 16px; opacity: 0.92; margin-bottom: 20px; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 18px; border-radius: 8px; font-family: 'Outfit', sans-serif;
+      font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.45); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.24); }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover { background: var(--bg); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Container & Cards */
+    .wrap { max-width: 1120px; margin: 22px auto 60px; padding: 0 20px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 18px;
+    }
+    .card h2 { font-size: 20px; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+
+    /* Forms */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px;
+      font-family: 'Outfit', sans-serif; font-size: 14px; background: #fff; color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(27,115,187,0.3); border-color: var(--blue); }
+
+    /* Payout Slot Rows */
+    .slot-card {
+      background: #FAFBFD; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; margin-bottom: 10px;
+      display: grid; grid-template-columns: 90px 1fr 1fr 130px 120px; gap: 10px; align-items: end;
+    }
+    @media (max-width: 760px) {
+      .slot-card { grid-template-columns: 1fr 1fr; }
+    }
+    .place-badge {
+      font-family: 'Figtree', sans-serif; font-weight: 700; font-size: 14px;
+      color: var(--blue); padding: 9px 10px; background: #EBF3FA; border-radius: 7px; text-align: center;
+    }
+    .split-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #FAFAFA; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Status Badges */
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .b-cleared { background: var(--green-bg); color: var(--green-ink); }
+    .b-action { background: var(--red-bg); color: var(--red-ink); }
+    .b-approaching { background: var(--amber-bg); color: var(--amber-ink); }
+    .b-under { background: #F1F3F4; color: #555; }
+
+    /* Auth Bar & Toast */
+    .auth-bar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: #EBF3FA; border: 1px solid #C5DDF2; border-radius: 8px;
+      padding: 10px 14px; margin-bottom: 18px; font-size: 13px;
+    }
+    .auth-bar input { max-width: 240px; padding: 6px 10px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: #fff;
+      padding: 11px 16px; border-radius: 8px; font-size: 14px; font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.18); display: none; z-index: 50;
+    }
+    .toast.show { display: block; }
+    .toast.err { background: #B3261E; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/NVClogo.png" alt="NVC Logo" onerror="this.style.display='none'" />
+      <span>NVC Tournament Operations</span>
+    </div>
+    <nav class="nav-pills" id="navPills">
+      <button class="pill active" data-tab="import"><span class="dot"></span>Import Registration</button>
+      <button class="pill" data-tab="payouts"><span class="dot"></span>Payout Entry</button>
+      <button class="pill" data-tab="standings"><span class="dot"></span>Prize Money Standings</button>
+      <button class="pill" data-tab="w9"><span class="dot"></span>W-9 Tracker</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Newport Volleyball Club • Easton's Beach</div>
+      <h1>NVC Tournament<br />Operations</h1>
+      <p>Financial Reporting • Payouts • Tax Information</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="switchTab('import')">Import Registration →</button>
+        <button class="btn btn-ghost" onclick="switchTab('standings')">Prize Money Standings</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <!-- Staff Token Bar -->
+    <div class="auth-bar">
+      <strong>Staff Token:</strong>
+      <input type="password" id="tokenInput" placeholder="Enter staff passphrase" />
+      <button class="btn btn-primary" style="padding:6px 14px;font-size:13px;" onclick="saveTokenAndSync()">Connect &amp; Sync</button>
+      <span id="syncStatus" style="color:var(--muted);margin-left:auto;">Not synced yet</span>
+    </div>
+
+    <!-- TAB 1: IMPORT REGISTRATION -->
+    <section class="panel active" id="tab-import">
+      <div class="card">
+        <h2>Log Tournament Weekend</h2>
+        <p class="sub">Upload a VolleyballLife CSV to count all 12 divisions automatically, or enter counts manually.</p>
+        <div class="grid" style="margin-bottom:14px;">
+          <div>
+            <label>VolleyballLife CSV (Optional)</label>
+            <input type="file" id="csvFile" accept=".csv" />
+          </div>
+          <div>
+            <label>Event Date</label>
+            <input type="date" id="evDate" />
+          </div>
+          <div>
+            <label>Event Name</label>
+            <input type="text" id="evName" placeholder="e.g., NVC Early Bird" />
+          </div>
+          <div>
+            <label>VBL Event ID</label>
+            <input type="text" id="evVblId" placeholder="Optional" />
+          </div>
+          <div>
+            <label>Total Teams (All 12 Divs)</label>
+            <input type="number" id="evTeams" min="0" value="0" />
+          </div>
+          <div>
+            <label>Walk-On Teams ($10/team)</label>
+            <input type="number" id="evWalkOns" min="0" value="0" />
+          </div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label>Notes</label>
+          <input type="text" id="evNotes" placeholder="Rainouts, promo codes, bracket notes..." />
+        </div>
+        <button class="btn btn-primary" onclick="submitEvent()">Save Event to Ledger</button>
+      </div>
+
+      <div class="card">
+        <h2>Events Ledger</h2>
+        <p class="sub">Recent tournament weekends logged to the sheet.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Event ID</th><th>Date</th><th>Name</th><th class="num">Teams</th>
+                <th class="num">Walk-Ons</th><th class="num">Prize Pool</th><th>Status</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="eventsBody">
+              <tr><td colspan="8" style="color:var(--muted);">Connect with your staff token to load events.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PAYOUT ENTRY -->
+    <section class="panel" id="tab-payouts">
+      <div class="card">
+        <h2>Division Payout Entry (50/50 Split)</h2>
+        <p class="sub">Only cash-eligible divisions appear here. Open divisions with 6+ teams show two 3rd-place slots; ≤5 teams show one 3rd-place slot. AA divisions pay 1st &amp; 2nd only.</p>
+        <div class="grid" style="margin-bottom:16px;">
+          <div>
+            <label>Event</label>
+            <select id="payEventSelect"></select>
+          </div>
+          <div>
+            <label>Division (Cash Eligible)</label>
+            <select id="payDivision" onchange="renderPayoutSlots()">
+              <option value="Men's Open">Men's Open</option>
+              <option value="Women's Open">Women's Open</option>
+              <option value="Coed Open">Coed Open</option>
+              <option value="Men's AA">Men's AA</option>
+              <option value="Women's AA">Women's AA</option>
+            </select>
+          </div>
+          <div>
+            <label>Teams in This Division</label>
+            <input type="number" id="payTeamCount" min="2" value="8" oninput="renderPayoutSlots()" />
+          </div>
+          <div>
+            <label>Issued By (Staff)</label>
+            <input type="text" id="payStaff" placeholder="e.g., Christina Fucci" />
+          </div>
+        </div>
+
+        <div id="payoutSlots"></div>
+
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="submitPayouts()">Log Split Payouts to Sheet</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PRIZE MONEY STANDINGS -->
+    <section class="panel" id="tab-standings">
+      <div class="card">
+        <h2>Prize Money Standings &amp; 1099 Rollup</h2>
+        <p class="sub">Formula-driven active season totals from <code>Player_Tax_Rollup</code>. Threshold: <strong id="threshLabel">$2,000</strong>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Player</th><th class="num">Total Winnings</th><th class="num">Podiums</th>
+                <th>W-9 On File</th><th class="num">To Threshold</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="standingsBody">
+              <tr><td colspan="6" style="color:var(--muted);">Connect with your staff token to load standings.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: W-9 TRACKER -->
+    <section class="panel" id="tab-w9">
+      <div class="card">
+        <h2>Add / Update W-9 Status</h2>
+        <p class="sub">Track player tax documentation so staff never requests the same W-9 twice in a season.</p>
+        <div class="grid" style="margin-bottom:14px;">
+          <div>
+            <label>Player Name</label>
+            <input type="text" id="w9Name" placeholder="Exact player name" />
+          </div>
+          <div>
+            <label>Email</label>
+            <input type="email" id="w9Email" placeholder="player@example.com" />
+          </div>
+          <div>
+            <label>W-9 On File?</label>
+            <select id="w9OnFile">
+              <option value="true">Yes — Received</option>
+              <option value="false">No — Needed</option>
+            </select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="w9Status">
+              <option value="Cleared">Cleared</option>
+              <option value="Action Required">Action Required</option>
+              <option value="Approaching">Approaching</option>
+              <option value="Pending Review">Pending Review</option>
+            </select>
+          </div>
+          <div>
+            <label>Verified By</label>
+            <input type="text" id="w9VerifiedBy" placeholder="Staff name" />
+          </div>
+          <div>
+            <label>Notes</label>
+            <input type="text" id="w9Notes" placeholder="Optional" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="submitW9()">Save W-9 Record</button>
+      </div>
+
+      <div class="card">
+        <h2>Current W-9 Records</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Player</th><th>Email</th><th>On File</th><th>Status</th><th>Year</th><th>Verified By</th>
+              </tr>
+            </thead>
+            <tbody id="w9Body">
+              <tr><td colspan="6" style="color:var(--muted);">Connect with your staff token to load W-9 records.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyW0O2JHvk29efeosf5lmXXvOiQRXixfbNYhvaNnLOOdpwI3y5OL6_lVZ-B1u2rUbT_6w/exec';
+    let state = { config: null, events: [], standings: [], w9: [] };
+
+    // ---------- INIT ----------
+    document.getElementById('tokenInput').value = localStorage.getItem('nvc_token') || '';
+    document.getElementById('evDate').valueAsDate = new Date();
+    document.querySelectorAll('#navPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('csvFile').addEventListener('change', handleCsvUpload);
+    renderPayoutSlots();
+
+    if (document.getElementById('tokenInput').value) {
+      syncAll();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('#navPills .pill').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+    }
+
+    function showToast(msg, isErr = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (isErr ? ' err' : '');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function getToken() {
+      return document.getElementById('tokenInput').value.trim();
+    }
+
+    function saveTokenAndSync() {
+      const tok = getToken();
+      if (!tok) return showToast('Please enter your staff token.', true);
+      localStorage.setItem('nvc_token', tok);
+      syncAll();
+    }
+
+    // ---------- API CALLS ----------
+    async function syncAll() {
+      const tok = getToken();
+      if (!tok) return;
+      document.getElementById('syncStatus').textContent = 'Syncing...';
+      try {
+        const res = await fetch(`${API_URL}?token=${encodeURIComponent(tok)}&action=bootstrap`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Sync failed');
+        state = data;
+        renderAll();
+        document.getElementById('syncStatus').textContent = 'Synced ' + new Date().toLocaleTimeString();
+      } catch (err) {
+        document.getElementById('syncStatus').textContent = 'Sync error';
+        showToast(err.message, true);
+      }
+    }
+
+    async function postAction(payload) {
+      const tok = getToken();
+      if (!tok) { showToast('Enter your staff token first.', true); return null; }
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, token: tok }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    // ---------- CSV HELPER ----------
+    function handleCsvUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const lines = ev.target.result.split(/\r?\n/).filter(l => l.trim().length > 0);
+        const teamRows = Math.max(0, lines.length - 1);
+        document.getElementById('evTeams').value = teamRows;
+        showToast(`Parsed ${teamRows} rows from CSV.`);
+      };
+      reader.readAsText(file);
+    }
+
+    // ---------- RENDERERS ----------
+    function renderAll() {
+      if (state.config && state.config.settings && state.config.settings.TAX_THRESHOLD_1099) {
+        document.getElementById('threshLabel').textContent = '$' + Number(state.config.settings.TAX_THRESHOLD_1099).toLocaleString();
+      }
+      renderEvents();
+      renderStandings();
+      renderW9();
+    }
+
+    function fmtMoney(n) {
+      return '$' + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderEvents() {
+      const tb = document.getElementById('eventsBody');
+      const sel = document.getElementById('payEventSelect');
+      if (!state.events || state.events.length === 0) {
+        tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">No events logged yet.</td></tr>';
+        sel.innerHTML = '<option value="">No events</option>';
+        return;
+      }
+      tb.innerHTML = state.events.map(ev => `
+        <tr>
+          <td class="num"><strong>${ev.Event_ID || ''}</strong></td>
+          <td class="num">${String(ev.Event_Date || '').slice(0, 10)}</td>
+          <td>${ev.Event_Name || ''}</td>
+          <td class="num">${ev.Total_Teams || 0}</td>
+          <td class="num">${ev.Walk_On_Teams || 0}</td>
+          <td class="num">${fmtMoney(ev.Total_Prize_Pool)}</td>
+          <td><span class="badge ${ev.Closeout_Status === 'Closed' ? 'b-cleared' : 'b-under'}">${ev.Closeout_Status || 'Open'}</span></td>
+          <td>${ev.Closeout_Status === 'Closed' ? '' : `<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="closeEvent('${ev.Event_ID}')">Close</button>`}</td>
+        </tr>
+      `).join('');
+
+      sel.innerHTML = state.events.map(ev =>
+        `<option value="${ev.Event_ID}" data-date="${String(ev.Event_Date || '').slice(0,10)}">${ev.Event_ID} — ${ev.Event_Name || 'Untitled'}</option>`
+      ).join('');
+    }
+
+    function renderPayoutSlots() {
+      const div = document.getElementById('payDivision').value;
+      const count = Number(document.getElementById('payTeamCount').value || 0);
+      const isOpen = div.includes('Open');
+      const cutoff = (state.config && Number(state.config.settings.OPEN_TWO_THIRD_CUTOFF)) || 6;
+
+      let places = ['1st', '2nd'];
+      if (isOpen) {
+        places = count >= cutoff ? ['1st', '2nd', '3rd', '3rd'] : ['1st', '2nd', '3rd'];
+      }
+
+      document.getElementById('payoutSlots').innerHTML = places.map((pl, idx) => `
+        <div class="slot-card" data-place="${pl}">
+          <div class="place-badge">${pl}${places.filter(x=>x==='3rd').length>1 && pl==='3rd' ? (idx===2 ? ' (A)' : ' (B)') : ''}</div>
+          <div>
+            <label>Player 1</label>
+            <input type="text" class="p1" placeholder="Full name" />
+          </div>
+          <div>
+            <label>Player 2</label>
+            <input type="text" class="p2" placeholder="Full name" />
+          </div>
+          <div>
+            <label>Team Prize ($)</label>
+            <input type="number" class="amt num" min="0" step="0.01" placeholder="0.00" oninput="this.parentElement.querySelector('.split-note').textContent = 'Each: ' + fmtMoney((this.value||0)/2)" />
+            <div class="split-note">Each: $0.00</div>
+          </div>
+          <div>
+            <label>Method</label>
+            <select class="method">
+              <option value="Cash">Cash</option>
+              <option value="Venmo">Venmo</option>
+              <option value="Check">Check</option>
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function statusClass(flag) {
+      if (flag === 'Cleared') return 'b-cleared';
+      if (flag === 'Action Required') return 'b-action';
+      if (flag === 'Approaching') return 'b-approaching';
+      return 'b-under';
+    }
+
+    function renderStandings() {
+      const tb = document.getElementById('standingsBody');
+      if (!state.standings || state.standings.length === 0) {
+        tb.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No payout standings yet.</td></tr>';
+        return;
+      }
+      tb.innerHTML = state.standings.map(r => `
+        <tr>
+          <td><strong>${r.Player_Name || ''}</strong></td>
+          <td class="num">${fmtMoney(r.Total_Winnings)}</td>
+          <td class="num">${r.Podium_Finishes || 0}</td>
+          <td>${r.W9_On_File === true || r.W9_On_File === 'TRUE' ? 'Yes' : 'No'}</td>
+          <td class="num">${fmtMoney(r.Remaining_To_Threshold)}</td>
+          <td><span class="badge ${statusClass(r.Compliance_Flag)}">${r.Compliance_Flag || ''}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderW9() {
+      const tb = document.getElementById('w9Body');
+      if (!state.w9 || state.w9.length === 0) {
+        tb.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No W-9 records yet.</td></tr>';
+        return;
+      }
+      tb.innerHTML = state.w9.map(r => `
+        <tr>
+          <td><strong>${r.Player_Name || ''}</strong></td>
+          <td>${r.Email || ''}</td>
+          <td>${r.W9_On_File === true || r.W9_On_File === 'TRUE' ? 'Yes' : 'No'}</td>
+          <td><span class="badge ${statusClass(r.W9_Status)}">${r.W9_Status || ''}</span></td>
+          <td class="num">${r.Tax_Year_Received || ''}</td>
+          <td>${r.Verified_By || ''}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ---------- SUBMIT HANDLERS ----------
+    async function submitEvent() {
+      try {
+        const res = await postAction({
+          action: 'log_event',
+          eventDate: document.getElementById('evDate').value,
+          eventName: document.getElementById('evName').value.trim(),
+          vblEventId: document.getElementById('evVblId').value.trim(),
+          totalTeams: Number(document.getElementById('evTeams').value || 0),
+          walkOnTeams: Number(document.getElementById('evWalkOns').value || 0),
+          notes: document.getElementById('evNotes').value.trim(),
+        });
+        if (res) { showToast(`Saved event ${res.eventId}`); syncAll(); }
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function submitPayouts() {
+      const sel = document.getElementById('payEventSelect');
+      const eventId = sel.value;
+      const eventDate = sel.selectedOptions[0]?.dataset.date || '';
+      const division = document.getElementById('payDivision').value;
+      const paidBy = document.getElementById('payStaff').value.trim();
+
+      const entries = [];
+      document.querySelectorAll('#payoutSlots .slot-card').forEach(card => {
+        const p1 = card.querySelector('.p1').value.trim();
+        const p2 = card.querySelector('.p2').value.trim();
+        const amt = Number(card.querySelector('.amt').value || 0);
+        const method = card.querySelector('.method').value;
+        if ((p1 || p2) && amt > 0) {
+          entries.push({
+            division,
+            placement: card.dataset.place,
+            teamPrizeTotal: amt,
+            paymentMethod: method,
+            players: [p1, p2].filter(Boolean),
+          });
+        }
+      });
+
+      if (!eventId) return showToast('Log or select an event first.', true);
+      if (entries.length === 0) return showToast('Enter at least one player and payout amount.', true);
+
+      try {
+        const res = await postAction({ action: 'log_payouts', eventId, eventDate, paidBy, entries });
+        if (res) { showToast(`Logged ${res.rowsAdded} split payout rows.`); syncAll(); }
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function submitW9() {
+      try {
+        const res = await postAction({
+          action: 'upsert_w9',
+          playerName: document.getElementById('w9Name').value.trim(),
+          email: document.getElementById('w9Email').value.trim(),
+          w9OnFile: document.getElementById('w9OnFile').value === 'true',
+          w9Status: document.getElementById('w9Status').value,
+          verifiedBy: document.getElementById('w9VerifiedBy').value.trim(),
+          notes: document.getElementById('w9Notes').value.trim(),
+        });
+        if (res) { showToast(`${res.updated ? 'Updated' : 'Added'} W-9 for ${res.playerName}.`); syncAll(); }
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function closeEvent(eventId) {
+      const closedBy = prompt('Enter your name to close out ' + eventId + ':');
+      if (closedBy === null) return;
+      try {
+        const res = await postAction({ action: 'close_event', eventId, closedBy });
+        if (res) { showToast(`${eventId} marked Closed.`); syncAll(); }
+      } catch (err) { showToast(err.message, true); }
+    }
+  </script>
+</body>
+</html>
