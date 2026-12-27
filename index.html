@@ -138,9 +138,12 @@
     .slot-card {
       background: #FAFBFD; border: 1px solid var(--border); border-radius: 8px;
       padding: 12px; margin-bottom: 10px;
-      display: grid; grid-template-columns: 92px 1fr 1fr 140px; gap: 10px; align-items: end;
+      display: grid; grid-template-columns: 92px 1.2fr 1fr 1fr 140px; gap: 10px; align-items: end;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 900px) {
+      .slot-card { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
       .slot-card { grid-template-columns: 1fr; }
     }
     .place-badge {
@@ -314,7 +317,7 @@
           </div>
           <div>
             <label>Division (Cash Eligible)</label>
-            <select id="payDivision" onchange="renderPayoutSlots()">
+            <select id="payDivision" onchange="syncTeamCountForDivision()">
               <option value="Mens Open">Men's Open</option>
               <option value="Womens Open">Women's Open</option>
               <option value="Coed Open">Coed Open</option>
@@ -333,6 +336,7 @@
         </div>
 
         <datalist id="rosterOptions"></datalist>
+        <div id="rosterStatus" class="sub" style="margin-bottom:12px;"></div>
         <div id="payoutSlots"></div>
 
         <div style="margin-top:14px;">
@@ -476,6 +480,14 @@
     renderPayoutSlots();
     if (document.getElementById('tokenInput').value) syncAll();
 
+    function escapeAttr(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
     function getSetting(key, fallback) {
       if (localSettings[key] !== undefined && localSettings[key] !== '') return localSettings[key];
       if (state.config && state.config.settings && state.config.settings[key] !== undefined) return state.config.settings[key];
@@ -518,6 +530,7 @@
     function switchTab(tab) {
       document.querySelectorAll('#navPills .pill').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+      if (tab === 'payouts') renderPayoutSlots();
     }
 
     function showToast(msg, isErr = false) {
@@ -633,7 +646,7 @@
           if (iStripe >= 0) fin.stripeFee += parseMoney(cols[iStripe]);
         }
 
-        lastParsed = { day, registered, skipped, fin, divCounts, rosters };
+        lastParsed = { day, date: eventDate, registered, skipped, fin, divCounts, rosters };
         document.getElementById('evTeams').value = registered;
         if (eventName) document.getElementById('evName').value = `${eventName} (${day})`;
         if (eventDate) document.getElementById('evDate').value = eventDate;
@@ -651,6 +664,7 @@
       renderEvents();
       renderStandings();
       renderW9();
+      renderPayoutSlots();
     }
 
     function fmtMoney(n) {
@@ -692,6 +706,40 @@
       wkSel.innerHTML = weekends.map(w => `<option value="${w}">${w}</option>`).join('');
     }
 
+    function findCachedEntry(evId) {
+      if (parsedCache[evId]?.rosters) return parsedCache[evId];
+      const ev = (state.events || []).find(e => e.Event_ID === evId);
+      const evDate = ev ? String(ev.Event_Date || '').slice(0, 10) : '';
+      const dayHint = /SUN$/i.test(evId) ? 'SUN' : (/SAT$/i.test(evId) ? 'SAT' : '');
+      return Object.values(parsedCache).find(c =>
+        c && c.rosters &&
+        (!dayHint || c.day === dayHint) &&
+        (!evDate || !c.date || c.date === evDate)
+      ) || null;
+    }
+
+    function findCachedRoster(evId, div) {
+      const entry = findCachedEntry(evId);
+      if (!entry?.rosters) return [];
+      const r = entry.rosters;
+      if (Array.isArray(r[div]) && r[div].length) return r[div];
+      const matchKey = Object.keys(r).find(k => k.toLowerCase() === div.toLowerCase());
+      return matchKey ? r[matchKey] : [];
+    }
+
+    function syncTeamCountForDivision() {
+      const div = document.getElementById('payDivision').value;
+      const evId = document.getElementById('payEventSelect').value;
+      const entry = findCachedEntry(evId);
+      if (entry?.divCounts) {
+        const key = Object.keys(entry.divCounts).find(k => k.toLowerCase() === div.toLowerCase());
+        if (key !== undefined) {
+          document.getElementById('payTeamCount').value = entry.divCounts[key];
+        }
+      }
+      renderPayoutSlots();
+    }
+
     function renderPayoutSlots() {
       const div = document.getElementById('payDivision').value;
       const evId = document.getElementById('payEventSelect').value;
@@ -699,23 +747,33 @@
       const isOpen = /open/i.test(div);
       const cutoff = Number(getSetting('OPEN_TWO_THIRD_CUTOFF', 6));
 
-      // Populate team roster datalist if cached from VBL import
+      const rosterList = [...new Set(findCachedRoster(evId, div))];
       const dl = document.getElementById('rosterOptions');
-      const cached = parsedCache[evId];
-      const rosterList = (cached && cached.rosters && cached.rosters[div]) ? cached.rosters[div] : [];
-      dl.innerHTML = rosterList.map(t => `<option value="${t}"></option>`).join('');
+      dl.innerHTML = rosterList.map(t => `<option value="${escapeAttr(t)}"></option>`).join('');
+
+      document.getElementById('rosterStatus').textContent = rosterList.length
+        ? `Loaded ${rosterList.length} imported teams for ${div}. Pick a team from the dropdown or enter players manually.`
+        : `No cached VBL roster for ${evId || 'this event'} / ${div} — you can still type player names manually.`;
 
       let places = ['1st', '2nd'];
       if (isOpen) {
         places = count >= cutoff ? ['1st', '2nd', '3rd', '3rd'] : ['1st', '2nd', '3rd'];
       }
 
+      const selectOptions = rosterList.length
+        ? `<option value="">Pick imported team...</option>` + rosterList.map(t => `<option value="${escapeAttr(t)}">${escapeAttr(t)}</option>`).join('')
+        : `<option value="">No imported teams cached</option>`;
+
       document.getElementById('payoutSlots').innerHTML = places.map((pl, idx) => `
         <div class="slot-card" data-place="${pl}">
           <div class="place-badge">${pl}${places.filter(x=>x==='3rd').length>1 && pl==='3rd' ? (idx===2 ? ' (A)' : ' (B)') : ''}</div>
           <div>
-            <label>Player 1 (or Team)</label>
-            <input type="text" class="p1" list="rosterOptions" placeholder="Full name or pick team" oninput="maybeSplitTeam(this)" />
+            <label>Team Dropdown</label>
+            <select class="team-pick" onchange="applySlotTeamPick(this)" ${rosterList.length ? '' : 'disabled'}>${selectOptions}</select>
+          </div>
+          <div>
+            <label>Player 1</label>
+            <input type="text" class="p1" list="rosterOptions" placeholder="Full name" oninput="maybeSplitTeam(this)" />
           </div>
           <div>
             <label>Player 2</label>
@@ -730,13 +788,23 @@
       `).join('');
     }
 
+    function applySlotTeamPick(sel) {
+      if (!sel.value) return;
+      const card = sel.closest('.slot-card');
+      const p1 = card.querySelector('.p1');
+      const p2 = card.querySelector('.p2');
+      const parts = sel.value.split(' / ').map(s => s.trim());
+      p1.value = parts[0] || sel.value;
+      if (parts.length > 1) p2.value = parts.slice(1).join(' / ');
+    }
+
     function maybeSplitTeam(input) {
       if (input.value.includes(' / ')) {
         const parts = input.value.split(' / ').map(s => s.trim());
-        if (parts.length === 2) {
+        if (parts.length >= 2) {
           input.value = parts[0];
           const p2 = input.closest('.slot-card').querySelector('.p2');
-          if (p2) p2.value = parts[1];
+          if (p2) p2.value = parts.slice(1).join(' / ');
         }
       }
     }
@@ -821,7 +889,7 @@
       let totTeams = 0, totWalk = 0, totWalkFees = 0, totCash = 0;
 
       rows.forEach(ev => {
-        const c = parsedCache[ev.Event_ID] || { fin: {} };
+        const c = findCachedEntry(ev.Event_ID) || { fin: {} };
         const fin = c.fin || {};
         const day = /SUN$/i.test(ev.Event_ID) ? 'SUN' : (/SAT$/i.test(ev.Event_ID) ? 'SAT' : '');
         const teams = Number(ev.Total_Teams || 0);
