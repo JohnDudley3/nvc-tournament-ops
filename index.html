@@ -309,15 +309,15 @@
     <section class="panel" id="tab-payouts">
       <div class="card">
         <h2>Cash Payout Entry &amp; Winner Recorder (50/50 Split)</h2>
-        <p class="sub">All prize payouts are <strong>cash only</strong>. Open divisions with <span id="cutoffLbl">6</span>+ teams show two 3rd-place slots; fewer show one 3rd-place slot. AA divisions pay 1st &amp; 2nd only.</p>
+        <p class="sub">All prize payouts are <strong>cash only</strong>. Amounts auto-calculate from the combined <strong>Open + AA</strong> team count in that group (Men's, Women's, or Coed). Open divisions with <span id="cutoffLbl">6</span>+ teams show two 3rd-place slots; AA divisions pay 1st &amp; 2nd only.</p>
         <div class="grid" style="margin-bottom:16px;">
           <div>
             <label>Tournament Day</label>
-            <select id="payEventSelect" onchange="renderPayoutSlots()"></select>
+            <select id="payEventSelect" onchange="onPayoutContextChange()"></select>
           </div>
           <div>
             <label>Division (Cash Eligible)</label>
-            <select id="payDivision" onchange="syncTeamCountForDivision()">
+            <select id="payDivision" onchange="onPayoutContextChange()">
               <option value="Mens Open">Men's Open</option>
               <option value="Womens Open">Women's Open</option>
               <option value="Coed Open">Coed Open</option>
@@ -326,8 +326,8 @@
             </select>
           </div>
           <div>
-            <label>Teams in This Division</label>
-            <input type="number" id="payTeamCount" min="2" value="12" oninput="renderPayoutSlots()" />
+            <label>Combined Open + AA Teams</label>
+            <input type="number" id="payTeamCount" min="2" value="22" oninput="schedulePayoutQuote()" />
           </div>
           <div>
             <label>Recorded By (Staff)</label>
@@ -336,7 +336,10 @@
         </div>
 
         <datalist id="rosterOptions"></datalist>
-        <div id="rosterStatus" class="sub" style="margin-bottom:12px;"></div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div id="rosterStatus" class="sub" style="margin-bottom:0;"></div>
+          <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="fetchPayoutQuote(true)">Reset to Formula</button>
+        </div>
         <div id="payoutSlots"></div>
 
         <div style="margin-top:14px;">
@@ -427,11 +430,11 @@
     </section>
   </main>
 
-  <!-- SETTINGS MODAL -->
+  <!-- SETTINGS MODAL (Non-sensitive operational settings only) -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <h3>App Settings</h3>
-      <p class="sub" style="margin-bottom:14px;">Edit tournament parameters saved on this device (and synced to <code>Config</code> once <code>update_config</code> is deployed).</p>
+      <p class="sub" style="margin-bottom:14px;">Tournament parameters stored on this device. Payout rates remain sheet-only in <code>Config</code>.</p>
       <div class="grid" style="grid-template-columns: 1fr 1fr; margin-bottom:16px;">
         <div>
           <label>Active Season</label>
@@ -469,6 +472,8 @@
     let localSettings = JSON.parse(localStorage.getItem('nvc_settings') || '{}');
     let parsedCache = JSON.parse(localStorage.getItem('nvc_vbl_cache') || '{}');
     let lastParsed = null;
+    let latestQuote = null;
+    let quoteTimer = null;
 
     // ---------- INIT ----------
     document.getElementById('tokenInput').value = localStorage.getItem('nvc_token') || '';
@@ -522,7 +527,7 @@
       };
       localStorage.setItem('nvc_settings', JSON.stringify(localSettings));
       applySettingsToUi();
-      renderPayoutSlots();
+      renderPayoutSlots(true);
       closeSettings();
       showToast('Settings saved.');
     }
@@ -530,7 +535,10 @@
     function switchTab(tab) {
       document.querySelectorAll('#navPills .pill').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
-      if (tab === 'payouts') renderPayoutSlots();
+      if (tab === 'payouts') {
+        syncCombinedTeamCountForDivision();
+        fetchPayoutQuote(true);
+      }
     }
 
     function showToast(msg, isErr = false) {
@@ -664,7 +672,8 @@
       renderEvents();
       renderStandings();
       renderW9();
-      renderPayoutSlots();
+      syncCombinedTeamCountForDivision();
+      fetchPayoutQuote(true);
     }
 
     function fmtMoney(n) {
@@ -727,65 +736,126 @@
       return matchKey ? r[matchKey] : [];
     }
 
-    function syncTeamCountForDivision() {
+    function syncCombinedTeamCountForDivision() {
       const div = document.getElementById('payDivision').value;
       const evId = document.getElementById('payEventSelect').value;
       const entry = findCachedEntry(evId);
-      if (entry?.divCounts) {
-        const key = Object.keys(entry.divCounts).find(k => k.toLowerCase() === div.toLowerCase());
-        if (key !== undefined) {
-          document.getElementById('payTeamCount').value = entry.divCounts[key];
-        }
+      if (!entry?.divCounts) return;
+
+      const prefix = div.startsWith('Mens') ? 'Mens' : (div.startsWith('Womens') ? 'Womens' : 'Coed');
+      const openCount = Number(entry.divCounts[`${prefix} Open`] || 0);
+      const aaCount = Number(entry.divCounts[`${prefix} AA`] || 0);
+      const combined = openCount + aaCount;
+      if (combined > 0) {
+        document.getElementById('payTeamCount').value = combined;
       }
-      renderPayoutSlots();
     }
 
-    function renderPayoutSlots() {
+    function onPayoutContextChange() {
+      syncCombinedTeamCountForDivision();
+      fetchPayoutQuote(true);
+    }
+
+    function schedulePayoutQuote() {
+      clearTimeout(quoteTimer);
+      quoteTimer = setTimeout(() => fetchPayoutQuote(true), 220);
+    }
+
+    async function fetchPayoutQuote(overwriteAmounts = false) {
+      const tok = getToken();
+      const div = document.getElementById('payDivision').value;
+      const openAaCount = Number(document.getElementById('payTeamCount').value || 0);
+      if (!tok || openAaCount <= 0) {
+        renderPayoutSlots(overwriteAmounts);
+        return;
+      }
+      try {
+        const url = `${API_URL}?token=${encodeURIComponent(tok)}&action=calculate_payouts&division=${encodeURIComponent(div)}&openAaCount=${encodeURIComponent(openAaCount)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.ok && data.payouts) {
+          latestQuote = data.payouts;
+        }
+      } catch (_) {
+        // Keep existing UI slots if offline
+      }
+      renderPayoutSlots(overwriteAmounts);
+    }
+
+    function getOpenDivisionCount(evId, div) {
+      const entry = findCachedEntry(evId);
+      if (!entry?.divCounts) return Number(document.getElementById('payTeamCount').value || 0);
+      const key = Object.keys(entry.divCounts).find(k => k.toLowerCase() === div.toLowerCase());
+      return key ? Number(entry.divCounts[key] || 0) : Number(document.getElementById('payTeamCount').value || 0);
+    }
+
+    function renderPayoutSlots(overwriteAmounts = false) {
       const div = document.getElementById('payDivision').value;
       const evId = document.getElementById('payEventSelect').value;
-      const count = Number(document.getElementById('payTeamCount').value || 0);
       const isOpen = /open/i.test(div);
       const cutoff = Number(getSetting('OPEN_TWO_THIRD_CUTOFF', 6));
+      const openCount = getOpenDivisionCount(evId, div);
+
+      const existingCards = [...document.querySelectorAll('#payoutSlots .slot-card')].map(card => ({
+        place: card.dataset.place,
+        teamPick: card.querySelector('.team-pick')?.value || '',
+        p1: card.querySelector('.p1')?.value || '',
+        p2: card.querySelector('.p2')?.value || '',
+        amt: card.querySelector('.amt')?.value || '',
+      }));
 
       const rosterList = [...new Set(findCachedRoster(evId, div))];
       const dl = document.getElementById('rosterOptions');
       dl.innerHTML = rosterList.map(t => `<option value="${escapeAttr(t)}"></option>`).join('');
 
       document.getElementById('rosterStatus').textContent = rosterList.length
-        ? `Loaded ${rosterList.length} imported teams for ${div}. Pick a team from the dropdown or enter players manually.`
+        ? `Loaded ${rosterList.length} imported teams for ${div}. Amounts auto-populate from Config.`
         : `No cached VBL roster for ${evId || 'this event'} / ${div} — you can still type player names manually.`;
 
       let places = ['1st', '2nd'];
       if (isOpen) {
-        places = count >= cutoff ? ['1st', '2nd', '3rd', '3rd'] : ['1st', '2nd', '3rd'];
+        places = openCount >= cutoff ? ['1st', '2nd', '3rd', '3rd'] : ['1st', '2nd', '3rd'];
       }
 
       const selectOptions = rosterList.length
         ? `<option value="">Pick imported team...</option>` + rosterList.map(t => `<option value="${escapeAttr(t)}">${escapeAttr(t)}</option>`).join('')
         : `<option value="">No imported teams cached</option>`;
 
-      document.getElementById('payoutSlots').innerHTML = places.map((pl, idx) => `
-        <div class="slot-card" data-place="${pl}">
-          <div class="place-badge">${pl}${places.filter(x=>x==='3rd').length>1 && pl==='3rd' ? (idx===2 ? ' (A)' : ' (B)') : ''}</div>
-          <div>
-            <label>Team Dropdown</label>
-            <select class="team-pick" onchange="applySlotTeamPick(this)" ${rosterList.length ? '' : 'disabled'}>${selectOptions}</select>
+      const q = latestQuote || {};
+      const defaultFor = pl => {
+        if (pl === '1st') return q.first ?? '';
+        if (pl === '2nd') return q.second ?? '';
+        if (pl === '3rd') return q.third ?? '';
+        return '';
+      };
+
+      document.getElementById('payoutSlots').innerHTML = places.map((pl, idx) => {
+        const prev = existingCards[idx] || {};
+        const presetAmt = overwriteAmounts ? defaultFor(pl) : (prev.amt !== '' ? prev.amt : defaultFor(pl));
+        const splitText = 'Each: ' + fmtMoney((Number(presetAmt) || 0) / 2);
+        return `
+          <div class="slot-card" data-place="${pl}">
+            <div class="place-badge">${pl}${places.filter(x=>x==='3rd').length>1 && pl==='3rd' ? (idx===2 ? ' (A)' : ' (B)') : ''}</div>
+            <div>
+              <label>Team Dropdown</label>
+              <select class="team-pick" onchange="applySlotTeamPick(this)" ${rosterList.length ? '' : 'disabled'}>${selectOptions}</select>
+            </div>
+            <div>
+              <label>Player 1</label>
+              <input type="text" class="p1" list="rosterOptions" placeholder="Full name" value="${escapeAttr(prev.p1 || '')}" oninput="maybeSplitTeam(this)" />
+            </div>
+            <div>
+              <label>Player 2</label>
+              <input type="text" class="p2" placeholder="Full name" value="${escapeAttr(prev.p2 || '')}" />
+            </div>
+            <div>
+              <label>Cash Team Prize ($)</label>
+              <input type="number" class="amt num" min="0" step="0.01" placeholder="0.00" value="${presetAmt}" oninput="this.parentElement.querySelector('.split-note').textContent = 'Each: ' + fmtMoney((this.value||0)/2)" />
+              <div class="split-note">${splitText}</div>
+            </div>
           </div>
-          <div>
-            <label>Player 1</label>
-            <input type="text" class="p1" list="rosterOptions" placeholder="Full name" oninput="maybeSplitTeam(this)" />
-          </div>
-          <div>
-            <label>Player 2</label>
-            <input type="text" class="p2" placeholder="Full name" />
-          </div>
-          <div>
-            <label>Cash Team Prize ($)</label>
-            <input type="number" class="amt num" min="0" step="0.01" placeholder="0.00" oninput="this.parentElement.querySelector('.split-note').textContent = 'Each: ' + fmtMoney((this.value||0)/2)" />
-            <div class="split-note">Each: $0.00</div>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function applySlotTeamPick(sel) {
