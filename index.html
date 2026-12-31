@@ -134,18 +134,28 @@
     }
     input:focus, select:focus, textarea:focus { outline: 2px solid rgba(27,115,187,0.3); border-color: var(--blue); }
 
+    /* Division Status Badges */
+    .div-badges {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      margin-bottom: 14px;
+    }
+    .div-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: #fff; color: var(--ink); cursor: pointer;
+    }
+    .div-badge.needs { background: var(--amber-bg); border-color: #F6D88C; color: var(--amber-ink); }
+    .div-badge.logged { background: #F1F3F4; border-color: #D5DBE0; color: #666; opacity: 0.85; }
+    .div-badge.active-div { outline: 2px solid var(--blue); outline-offset: 1px; }
+
     /* Payout Slot Rows (Cash Only) */
     .slot-card {
       background: #FAFBFD; border: 1px solid var(--border); border-radius: 8px;
       padding: 12px; margin-bottom: 10px;
       display: grid; grid-template-columns: 92px 1.2fr 1fr 1fr 140px; gap: 10px; align-items: end;
     }
-    @media (max-width: 900px) {
-      .slot-card { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 560px) {
-      .slot-card { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 900px) { .slot-card { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .slot-card { grid-template-columns: 1fr; } }
     .place-badge {
       font-family: 'Figtree', sans-serif; font-weight: 700; font-size: 14px;
       color: var(--blue); padding: 9px 10px; background: #EBF3FA; border-radius: 7px; text-align: center;
@@ -183,10 +193,25 @@
       padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2);
     }
     .modal h3 { margin-bottom: 6px; }
+
+    /* Microsoft/Fluent-style bottom-center toast */
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: #fff;
-      padding: 11px 16px; border-radius: 8px; font-size: 14px; font-weight: 500;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.18); display: none; z-index: 70;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 280px;
+      max-width: 90vw;
+      text-align: center;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+      display: none;
+      z-index: 70;
     }
     .toast.show { display: block; }
     .toast.err { background: #B3261E; }
@@ -246,8 +271,8 @@
 
         <div class="grid" style="margin-bottom:14px;">
           <div>
-            <label>Event Day ID</label>
-            <input type="text" id="evIdOverride" placeholder="e.g., NVC-2027-01-SAT" />
+            <label>Event Day ID (Auto/Override)</label>
+            <input type="text" id="evIdOverride" placeholder="Auto-assigned on save" />
           </div>
           <div>
             <label>Event Date</label>
@@ -274,21 +299,23 @@
       </div>
 
       <div class="card">
-        <h2>Treasurer CSV Export</h2>
-        <p class="sub">Download cash-only reconciliation CSVs ready for Excel or Google Sheets.</p>
+        <h2>Weekend Closeout &amp; Treasurer CSV Export</h2>
+        <p class="sub">Close a weekend (including rainouts or single-day weekends) so the next weekend advances to the next consecutive ID, and download cash-only reconciliation CSVs.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
           <div style="min-width:220px;">
             <label>Select Weekend</label>
             <select id="exportWeekendSelect"></select>
           </div>
+          <button class="btn btn-outline" onclick="closeWeekend()">Close Weekend</button>
           <button class="btn btn-primary" onclick="exportTreasurerCsv('weekend')">Export Weekend CSV</button>
           <button class="btn btn-outline" onclick="exportTreasurerCsv('season')">Export Season Summary CSV</button>
         </div>
+        <div id="weekendSeqInfo" class="sub" style="margin-top:10px;margin-bottom:0;"></div>
       </div>
 
       <div class="card">
         <h2>Tournament Days</h2>
-        <p class="sub">Each played day is stored separately (<code>SAT</code> / <code>SUN</code>) so weather cancellations never clobber the other day.</p>
+        <p class="sub">Sorted by date (newest first). Each played day is stored separately (<code>SAT</code> / <code>SUN</code>) so weather cancellations never clobber the other day.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -310,20 +337,14 @@
       <div class="card">
         <h2>Cash Payout Entry &amp; Winner Recorder (50/50 Split)</h2>
         <p class="sub">All prize payouts are <strong>cash only</strong>. Amounts auto-calculate from the combined <strong>Open + AA</strong> team count in that group (Men's, Women's, or Coed). Open divisions with <span id="cutoffLbl">6</span>+ teams show two 3rd-place slots; AA divisions pay 1st &amp; 2nd only.</p>
-        <div class="grid" style="margin-bottom:16px;">
+        <div class="grid" style="margin-bottom:14px;">
           <div>
             <label>Tournament Day</label>
-            <select id="payEventSelect" onchange="onPayoutContextChange()"></select>
+            <select id="payEventSelect" onchange="onEventOrDivisionChange()"></select>
           </div>
           <div>
             <label>Division (Cash Eligible)</label>
-            <select id="payDivision" onchange="onPayoutContextChange()">
-              <option value="Mens Open">Men's Open</option>
-              <option value="Womens Open">Women's Open</option>
-              <option value="Coed Open">Coed Open</option>
-              <option value="Mens AA">Men's AA</option>
-              <option value="Womens AA">Women's AA</option>
-            </select>
+            <select id="payDivision" onchange="onEventOrDivisionChange()"></select>
           </div>
           <div>
             <label>Combined Open + AA Teams</label>
@@ -334,6 +355,8 @@
             <input type="text" id="payStaff" placeholder="e.g., Christina Fucci" />
           </div>
         </div>
+
+        <div class="div-badges" id="divisionBadges"></div>
 
         <datalist id="rosterOptions"></datalist>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
@@ -377,12 +400,10 @@
         <p class="sub">Record received W-9 forms so staff never asks the same player twice in a season.</p>
         <div class="grid" style="margin-bottom:14px;">
           <div>
-            <label>Player Name</label>
-            <input type="text" id="w9Name" placeholder="Exact player name" />
-          </div>
-          <div>
-            <label>Email</label>
-            <input type="email" id="w9Email" placeholder="player@example.com" />
+            <label>Player Name (Flagged)</label>
+            <select id="w9Name">
+              <option value="">Select flagged player...</option>
+            </select>
           </div>
           <div>
             <label>W-9 On File?</label>
@@ -418,11 +439,11 @@
           <table>
             <thead>
               <tr>
-                <th>Player</th><th>Email</th><th>On File</th><th>Status</th><th>Year</th><th>Verified By</th>
+                <th>Player</th><th>On File</th><th>Status</th><th>Year</th><th>Verified By</th>
               </tr>
             </thead>
             <tbody id="w9Body">
-              <tr><td colspan="6" style="color:var(--muted);">Connect with your staff token to load W-9 records.</td></tr>
+              <tr><td colspan="5" style="color:var(--muted);">Connect with your staff token to load W-9 records.</td></tr>
             </tbody>
           </table>
         </div>
@@ -430,7 +451,7 @@
     </section>
   </main>
 
-  <!-- SETTINGS MODAL (Non-sensitive operational settings only) -->
+  <!-- SETTINGS MODAL -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <h3>App Settings</h3>
@@ -468,7 +489,9 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyW0O2JHvk29efeosf5lmXXvOiQRXixfbNYhvaNnLOOdpwI3y5OL6_lVZ-B1u2rUbT_6w/exec';
-    let state = { config: null, events: [], standings: [], w9: [], payouts: [] };
+    const ALL_CASH_DIVISIONS = ['Mens Open', 'Womens Open', 'Coed Open', 'Mens AA', 'Womens AA'];
+
+    let state = { config: null, events: [], standings: [], w9: [], payouts: [], weekendState: null };
     let localSettings = JSON.parse(localStorage.getItem('nvc_settings') || '{}');
     let parsedCache = JSON.parse(localStorage.getItem('nvc_vbl_cache') || '{}');
     let lastParsed = null;
@@ -482,7 +505,8 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
     applySettingsToUi();
-    renderPayoutSlots();
+    populateDivisionSelect(ALL_CASH_DIVISIONS);
+    renderPayoutSlots(true, true);
     if (document.getElementById('tokenInput').value) syncAll();
 
     function escapeAttr(s) {
@@ -527,7 +551,7 @@
       };
       localStorage.setItem('nvc_settings', JSON.stringify(localSettings));
       applySettingsToUi();
-      renderPayoutSlots(true);
+      renderPayoutSlots(true, false);
       closeSettings();
       showToast('Settings saved.');
     }
@@ -536,8 +560,10 @@
       document.querySelectorAll('#navPills .pill').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
       if (tab === 'payouts') {
+        populateDivisionOptionsForEvent();
         syncCombinedTeamCountForDivision();
-        fetchPayoutQuote(true);
+        renderDivisionBadges();
+        fetchPayoutQuote(true, true);
       }
     }
 
@@ -563,10 +589,15 @@
       if (!tok) return;
       document.getElementById('syncStatus').textContent = 'Syncing...';
       try {
-        const res = await fetch(`${API_URL}?token=${encodeURIComponent(tok)}&action=bootstrap`);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Sync failed');
-        state = data;
+        const [bootRes, payRes] = await Promise.all([
+          fetch(`${API_URL}?token=${encodeURIComponent(tok)}&action=bootstrap`).then(r => r.json()),
+          fetch(`${API_URL}?token=${encodeURIComponent(tok)}&action=payouts`).then(r => r.json()).catch(() => ({ ok: false })),
+        ]);
+        if (!bootRes.ok) throw new Error(bootRes.error || 'Sync failed');
+        state = {
+          ...bootRes,
+          payouts: (payRes && payRes.ok && Array.isArray(payRes.payouts)) ? payRes.payouts : (state.payouts || []),
+        };
         applySettingsToUi();
         renderAll();
         document.getElementById('syncStatus').textContent = 'Synced ' + new Date().toLocaleTimeString();
@@ -658,8 +689,6 @@
         document.getElementById('evTeams').value = registered;
         if (eventName) document.getElementById('evName').value = `${eventName} (${day})`;
         if (eventDate) document.getElementById('evDate').value = eventDate;
-        const yr = (eventDate || new Date().toISOString().slice(0,10)).slice(0,4);
-        document.getElementById('evIdOverride').value = `NVC-${yr}-01-${day}`;
         document.getElementById('parseSummary').textContent =
           `${day}: ${registered} registered (${Object.entries(divCounts).map(([k,v]) => `${k}: ${v}`).join(', ')})`;
         showToast(`Parsed ${registered} ${day} registered teams.`);
@@ -672,8 +701,10 @@
       renderEvents();
       renderStandings();
       renderW9();
+      populateDivisionOptionsForEvent();
       syncCombinedTeamCountForDivision();
-      fetchPayoutQuote(true);
+      renderDivisionBadges();
+      fetchPayoutQuote(true, true);
     }
 
     function fmtMoney(n) {
@@ -681,45 +712,65 @@
     }
 
     function getWeekendKey(eventId) {
-      return String(eventId || '').replace(/-(SAT|SUN)$/i, '');
+      return String(eventId || '').replace(/-(SAT|SUN)(-\d+)?$/i, '');
     }
 
     function renderEvents() {
       const tb = document.getElementById('eventsBody');
       const sel = document.getElementById('payEventSelect');
       const wkSel = document.getElementById('exportWeekendSelect');
+      const seqInfo = document.getElementById('weekendSeqInfo');
+
+      const season = Number(getSetting('ACTIVE_SEASON', 2027));
+      const lastClosed = Number(state.weekendState?.lastClosedSeqBySeason?.[String(season)] || 0);
+      if (seqInfo) {
+        seqInfo.textContent = `Season ${season}: Last closed weekend #${lastClosed} • Next weekend ID sequence will be #${lastClosed + 1}.`;
+      }
+
       if (!state.events || state.events.length === 0) {
         tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">No tournament days logged yet.</td></tr>';
         sel.innerHTML = '<option value="">No events</option>';
         wkSel.innerHTML = '<option value="">No weekends</option>';
         return;
       }
-      tb.innerHTML = state.events.map(ev => `
+
+      const sortedEvents = [...state.events].sort((a, b) => {
+        const da = String(a.Event_Date || '').slice(0, 10);
+        const db = String(b.Event_Date || '').slice(0, 10);
+        if (da !== db) return db.localeCompare(da);
+        return String(b.Event_ID || '').localeCompare(String(a.Event_ID || ''));
+      });
+
+      const prevEvId = sel.value;
+      tb.innerHTML = sortedEvents.map(ev => `
         <tr>
-          <td class="num"><strong>${ev.Event_ID || ''}</strong></td>
+          <td class="num"><strong>${escapeAttr(ev.Event_ID || '')}</strong></td>
           <td class="num">${String(ev.Event_Date || '').slice(0, 10)}</td>
-          <td>${ev.Event_Name || ''}</td>
+          <td>${escapeAttr(ev.Event_Name || '')}</td>
           <td class="num">${ev.Total_Teams || 0}</td>
           <td class="num">${ev.Walk_On_Teams || 0}</td>
           <td class="num">${fmtMoney(ev.Total_Prize_Pool)}</td>
           <td><span class="badge ${ev.Closeout_Status === 'Closed' ? 'b-cleared' : 'b-under'}">${ev.Closeout_Status || 'Open'}</span></td>
-          <td>${ev.Closeout_Status === 'Closed' ? '' : `<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="closeEvent('${ev.Event_ID}')">Close</button>`}</td>
+          <td>${ev.Closeout_Status === 'Closed' ? '' : `<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="closeEvent('${escapeAttr(ev.Event_ID)}')">Close</button>`}</td>
         </tr>
       `).join('');
 
-      sel.innerHTML = state.events.map(ev =>
-        `<option value="${ev.Event_ID}" data-date="${String(ev.Event_Date || '').slice(0,10)}">${ev.Event_ID} — ${ev.Event_Name || 'Untitled'}</option>`
+      sel.innerHTML = sortedEvents.map(ev =>
+        `<option value="${escapeAttr(ev.Event_ID)}" data-date="${String(ev.Event_Date || '').slice(0,10)}">${escapeAttr(ev.Event_ID)} — ${escapeAttr(ev.Event_Name || 'Untitled')}</option>`
       ).join('');
+      if (prevEvId && sortedEvents.some(e => e.Event_ID === prevEvId)) sel.value = prevEvId;
 
-      const weekends = [...new Set(state.events.map(e => getWeekendKey(e.Event_ID)).filter(Boolean))];
-      wkSel.innerHTML = weekends.map(w => `<option value="${w}">${w}</option>`).join('');
+      const weekends = [...new Set(sortedEvents.map(e => getWeekendKey(e.Event_ID)).filter(Boolean))];
+      const prevWk = wkSel.value;
+      wkSel.innerHTML = weekends.map(w => `<option value="${escapeAttr(w)}">${escapeAttr(w)}</option>`).join('');
+      if (prevWk && weekends.includes(prevWk)) wkSel.value = prevWk;
     }
 
     function findCachedEntry(evId) {
       if (parsedCache[evId]?.rosters) return parsedCache[evId];
       const ev = (state.events || []).find(e => e.Event_ID === evId);
       const evDate = ev ? String(ev.Event_Date || '').slice(0, 10) : '';
-      const dayHint = /SUN$/i.test(evId) ? 'SUN' : (/SAT$/i.test(evId) ? 'SAT' : '');
+      const dayHint = /SUN/i.test(evId) ? 'SUN' : (/SAT/i.test(evId) ? 'SAT' : '');
       return Object.values(parsedCache).find(c =>
         c && c.rosters &&
         (!dayHint || c.day === dayHint) &&
@@ -734,6 +785,68 @@
       if (Array.isArray(r[div]) && r[div].length) return r[div];
       const matchKey = Object.keys(r).find(k => k.toLowerCase() === div.toLowerCase());
       return matchKey ? r[matchKey] : [];
+    }
+
+    function populateDivisionSelect(divs) {
+      const sel = document.getElementById('payDivision');
+      const prev = sel.value;
+      const list = divs.length ? divs : ALL_CASH_DIVISIONS;
+      sel.innerHTML = list.map(d => `<option value="${escapeAttr(d)}">${escapeAttr(d)}</option>`).join('');
+      if (prev && list.includes(prev)) sel.value = prev;
+    }
+
+    function getActiveDivisionsForEvent(evId) {
+      const entry = findCachedEntry(evId);
+      const isSun = /SUN/i.test(evId) || entry?.day === 'SUN';
+      const baseDivs = isSun ? ['Coed Open'] : ['Mens Open', 'Womens Open', 'Mens AA', 'Womens AA'];
+      if (!entry?.divCounts) return baseDivs;
+
+      const filtered = baseDivs.filter(div => {
+        const key = Object.keys(entry.divCounts).find(k => k.toLowerCase() === div.toLowerCase());
+        return key ? Number(entry.divCounts[key] || 0) > 0 : false;
+      });
+      return filtered.length ? filtered : baseDivs;
+    }
+
+    function populateDivisionOptionsForEvent() {
+      const evId = document.getElementById('payEventSelect').value;
+      const divs = getActiveDivisionsForEvent(evId);
+      populateDivisionSelect(divs);
+    }
+
+    function getLoggedDivisionsForEvent(evId) {
+      const logged = new Set();
+      (state.payouts || []).forEach(p => {
+        if (String(p.Event_ID) === String(evId) && p.Division) {
+          logged.add(String(p.Division).trim());
+        }
+      });
+      return logged;
+    }
+
+    function renderDivisionBadges() {
+      const container = document.getElementById('divisionBadges');
+      const evId = document.getElementById('payEventSelect').value;
+      const activeDiv = document.getElementById('payDivision').value;
+      const divs = getActiveDivisionsForEvent(evId);
+      const logged = getLoggedDivisionsForEvent(evId);
+
+      container.innerHTML = divs.map(div => {
+        const isLogged = logged.has(div);
+        const cls = [
+          'div-badge',
+          isLogged ? 'logged' : 'needs',
+          div === activeDiv ? 'active-div' : '',
+        ].filter(Boolean).join(' ');
+        const label = isLogged ? `✓ ${div} (Logged)` : `• ${div} (Needs Results)`;
+        return `<button type="button" class="${cls}" onclick="selectDivisionFromBadge('${escapeAttr(div)}')">${escapeAttr(label)}</button>`;
+      }).join('');
+    }
+
+    function selectDivisionFromBadge(div) {
+      const sel = document.getElementById('payDivision');
+      sel.value = div;
+      onEventOrDivisionChange();
     }
 
     function syncCombinedTeamCountForDivision() {
@@ -751,22 +864,24 @@
       }
     }
 
-    function onPayoutContextChange() {
+    function onEventOrDivisionChange() {
+      populateDivisionOptionsForEvent();
       syncCombinedTeamCountForDivision();
-      fetchPayoutQuote(true);
+      renderDivisionBadges();
+      fetchPayoutQuote(true, true);
     }
 
     function schedulePayoutQuote() {
       clearTimeout(quoteTimer);
-      quoteTimer = setTimeout(() => fetchPayoutQuote(true), 220);
+      quoteTimer = setTimeout(() => fetchPayoutQuote(true, false), 220);
     }
 
-    async function fetchPayoutQuote(overwriteAmounts = false) {
+    async function fetchPayoutQuote(overwriteAmounts = false, clearSlots = false) {
       const tok = getToken();
       const div = document.getElementById('payDivision').value;
       const openAaCount = Number(document.getElementById('payTeamCount').value || 0);
       if (!tok || openAaCount <= 0) {
-        renderPayoutSlots(overwriteAmounts);
+        renderPayoutSlots(overwriteAmounts, clearSlots);
         return;
       }
       try {
@@ -776,10 +891,8 @@
         if (data.ok && data.payouts) {
           latestQuote = data.payouts;
         }
-      } catch (_) {
-        // Keep existing UI slots if offline
-      }
-      renderPayoutSlots(overwriteAmounts);
+      } catch (_) {}
+      renderPayoutSlots(overwriteAmounts, clearSlots);
     }
 
     function getOpenDivisionCount(evId, div) {
@@ -789,16 +902,15 @@
       return key ? Number(entry.divCounts[key] || 0) : Number(document.getElementById('payTeamCount').value || 0);
     }
 
-    function renderPayoutSlots(overwriteAmounts = false) {
+    function renderPayoutSlots(overwriteAmounts = false, clearSlots = false) {
       const div = document.getElementById('payDivision').value;
       const evId = document.getElementById('payEventSelect').value;
       const isOpen = /open/i.test(div);
       const cutoff = Number(getSetting('OPEN_TWO_THIRD_CUTOFF', 6));
       const openCount = getOpenDivisionCount(evId, div);
 
-      const existingCards = [...document.querySelectorAll('#payoutSlots .slot-card')].map(card => ({
+      const existingCards = clearSlots ? [] : [...document.querySelectorAll('#payoutSlots .slot-card')].map(card => ({
         place: card.dataset.place,
-        teamPick: card.querySelector('.team-pick')?.value || '',
         p1: card.querySelector('.p1')?.value || '',
         p2: card.querySelector('.p2')?.value || '',
         amt: card.querySelector('.amt')?.value || '',
@@ -904,30 +1016,43 @@
 
       tb.innerHTML = state.standings.map(r => `
         <tr>
-          <td><strong>${r.Player_Name || ''}</strong></td>
+          <td><strong>${escapeAttr(r.Player_Name || '')}</strong></td>
           <td class="num">${fmtMoney(r.Total_Winnings)}</td>
           <td class="num">${r.Podium_Finishes || 0}</td>
           <td>${r.W9_On_File === true || r.W9_On_File === 'TRUE' ? 'Yes' : 'No'}</td>
           <td class="num">${fmtMoney(r.Remaining_To_Threshold)}</td>
-          <td><span class="badge ${statusClass(r.Compliance_Flag)}">${r.Compliance_Flag || ''}</span></td>
+          <td><span class="badge ${statusClass(r.Compliance_Flag)}">${escapeAttr(r.Compliance_Flag || '')}</span></td>
         </tr>
       `).join('');
     }
 
     function renderW9() {
+      const sel = document.getElementById('w9Name');
+      if (sel) {
+        const prev = sel.value;
+        const flagged = (state.standings || []).filter(r => {
+          const onFile = r.W9_On_File === true || r.W9_On_File === 'TRUE';
+          const flag = String(r.Compliance_Flag || '');
+          return !onFile || flag === 'Action Required' || flag === 'Approaching';
+        });
+        const names = [...new Set(flagged.map(r => String(r.Player_Name || '').trim()).filter(Boolean))];
+        sel.innerHTML = '<option value="">Select flagged player...</option>' +
+          names.map(n => `<option value="${escapeAttr(n)}">${escapeAttr(n)}</option>`).join('');
+        if (prev && names.includes(prev)) sel.value = prev;
+      }
+
       const tb = document.getElementById('w9Body');
       if (!state.w9 || state.w9.length === 0) {
-        tb.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No W-9 records yet.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No W-9 records yet.</td></tr>';
         return;
       }
       tb.innerHTML = state.w9.map(r => `
         <tr>
-          <td><strong>${r.Player_Name || ''}</strong></td>
-          <td>${r.Email || ''}</td>
+          <td><strong>${escapeAttr(r.Player_Name || '')}</strong></td>
           <td>${r.W9_On_File === true || r.W9_On_File === 'TRUE' ? 'Yes' : 'No'}</td>
-          <td><span class="badge ${statusClass(r.W9_Status)}">${r.W9_Status || ''}</span></td>
+          <td><span class="badge ${statusClass(r.W9_Status)}">${escapeAttr(r.W9_Status || '')}</span></td>
           <td class="num">${r.Tax_Year_Received || ''}</td>
-          <td>${r.Verified_By || ''}</td>
+          <td>${escapeAttr(r.Verified_By || '')}</td>
         </tr>
       `).join('');
     }
@@ -961,7 +1086,7 @@
       rows.forEach(ev => {
         const c = findCachedEntry(ev.Event_ID) || { fin: {} };
         const fin = c.fin || {};
-        const day = /SUN$/i.test(ev.Event_ID) ? 'SUN' : (/SAT$/i.test(ev.Event_ID) ? 'SAT' : '');
+        const day = /SUN/i.test(ev.Event_ID) ? 'SUN' : (/SAT/i.test(ev.Event_ID) ? 'SAT' : '');
         const teams = Number(ev.Total_Teams || 0);
         const walks = Number(ev.Walk_On_Teams || 0);
         const wFees = walks * walkFee;
@@ -1000,6 +1125,7 @@
       try {
         const res = await postAction({
           action: 'log_event',
+          season: Number(getSetting('ACTIVE_SEASON', 2027)),
           eventId: document.getElementById('evIdOverride').value.trim(),
           eventDate: document.getElementById('evDate').value,
           eventName: document.getElementById('evName').value.trim(),
@@ -1012,6 +1138,7 @@
             parsedCache[res.eventId] = lastParsed;
             localStorage.setItem('nvc_vbl_cache', JSON.stringify(parsedCache));
           }
+          document.getElementById('evIdOverride').value = '';
           showToast(`Saved ${res.eventId}`);
           syncAll();
         }
@@ -1052,10 +1179,11 @@
 
     async function submitW9() {
       try {
+        const playerName = document.getElementById('w9Name').value.trim();
+        if (!playerName) return showToast('Select a flagged player first.', true);
         const res = await postAction({
           action: 'upsert_w9',
-          playerName: document.getElementById('w9Name').value.trim(),
-          email: document.getElementById('w9Email').value.trim(),
+          playerName,
           w9OnFile: document.getElementById('w9OnFile').value === 'true',
           w9Status: document.getElementById('w9Status').value,
           verifiedBy: document.getElementById('w9VerifiedBy').value.trim(),
@@ -1066,11 +1194,39 @@
     }
 
     async function closeEvent(eventId) {
-      const closedBy = prompt('Enter your name to close out ' + eventId + ':');
-      if (closedBy === null) return;
       try {
-        const res = await postAction({ action: 'close_event', eventId, closedBy });
+        const res = await postAction({ action: 'close_event', eventId, closedBy: 'Staff' });
         if (res) { showToast(`${eventId} marked Closed.`); syncAll(); }
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function closeWeekend() {
+      const wkKey = document.getElementById('exportWeekendSelect').value;
+      if (!wkKey) return showToast('Select a weekend to close.', true);
+      const matchingEvents = (state.events || []).filter(e => getWeekendKey(e.Event_ID) === wkKey);
+      const reason = matchingEvents.length < 2
+        ? prompt(`Closing ${wkKey} with ${matchingEvents.length} day(s) logged. Optional note (e.g., Rainout):`, 'Rainout / Single-day')
+        : '';
+      if (reason === null) return;
+
+      const season = Number(getSetting('ACTIVE_SEASON', 2027));
+      const seqMatch = wkKey.match(/-(\d+)$/);
+      const weekendSeq = seqMatch ? Number(seqMatch[1]) : undefined;
+
+      try {
+        const res = await postAction({
+          action: 'close_weekend',
+          season,
+          weekendKey: wkKey,
+          weekendSeq,
+          eventIds: matchingEvents.map(e => e.Event_ID),
+          reason: reason || '',
+          closedBy: 'Staff',
+        });
+        if (res) {
+          showToast(`Closed ${wkKey}. Next weekend sequence: #${res.nextWeekendSeq}.`);
+          syncAll();
+        }
       } catch (err) { showToast(err.message, true); }
     }
   </script>
