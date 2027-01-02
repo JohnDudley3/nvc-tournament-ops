@@ -12,18 +12,19 @@
       --blue: #1B73BB;
       --blue-dark: #145a94;
       --navy: #0a2540;
-      --ink: #000000;
-      --muted: #555555;
-      --bg: #F4F4F4;
+      --ink: #111827;
+      --muted: #525B66;
+      --bg: #E9EDF2;
       --surface: #FFFFFF;
-      --border: #E0E4E8;
+      --border: #CFD6DF;
       --green-bg: #E6F4EA;
       --green-ink: #137333;
       --amber-bg: #FEF7E0;
       --amber-ink: #B06000;
       --red-bg: #FCE8E6;
       --red-ink: #C5221F;
-      --radius: 10px;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(10, 37, 64, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -50,115 +51,272 @@
       top: 0;
       z-index: 20;
       flex-wrap: wrap;
+      box-shadow: 0 1px 4px rgba(10, 37, 64, 0.06);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-family: 'Figtree', sans-serif; }
-    .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-family: 'Figtree', sans-serif;
+      cursor: pointer;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
     .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .nav-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 500;
-      cursor: pointer; transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #B0B8C1; }
-    .pill.active { background: #EBF3FA; border-color: var(--blue); color: var(--blue); font-weight: 600; }
-    .pill.active .dot { background: var(--blue); }
+    .pill:hover { background: #F2F6FA; color: var(--blue); border-color: #B6CFE5; }
+    .pill.active { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
     .gear-btn {
-      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); font-size: 16px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .gear-btn:hover { background: var(--bg); color: var(--ink); }
 
-    /* Hero */
+    /* Portal Hero */
     .hero {
       position: relative;
-      background: linear-gradient(95deg, #071e36 0%, #0d3b66 42%, rgba(27,115,187,0.22) 72%, rgba(27,115,187,0.08) 100%),
-                  url('assets/nvc-app-hero.jpeg') center/cover no-repeat;
+      background: linear-gradient(100deg, rgba(7,30,54,0.88) 0%, rgba(13,59,102,0.58) 42%, rgba(27,115,187,0.14) 78%, rgba(27,115,187,0.06) 100%),
+                  url('assets/nvc-app-hero.jpeg') center 22% / cover no-repeat;
       color: #FFFFFF;
-      padding: 44px 28px;
-      min-height: 270px;
+      padding: 56px 28px;
+      min-height: 380px;
       display: flex;
       align-items: center;
+      border-bottom: 1px solid var(--border);
     }
-    .hero-inner { max-width: 1120px; width: 100%; margin: 0 auto; }
-    .hero-eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.88; font-weight: 600; margin-bottom: 6px; }
-    .hero h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.03; font-weight: 800; text-transform: uppercase; margin-bottom: 10px; }
-    .hero p { font-size: 16px; opacity: 0.92; margin-bottom: 20px; }
-    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero-inner {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+    .hero-logo {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255,255,255,0.85);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      background: #fff;
+    }
+    .hero-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.03;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .hero p { font-size: 16px; opacity: 0.92; }
+
+    /* Container & Panels */
+    .wrap { max-width: 1120px; margin: 22px auto 64px; padding: 0 20px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Portal Grid */
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .portal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .portal-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+      box-shadow: 0 6px 18px rgba(27, 115, 187, 0.14);
+    }
+    .portal-card img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .portal-card h3 { font-size: 18px; color: var(--ink); margin-bottom: 2px; }
+    .portal-card span { font-size: 13px; color: var(--muted); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 { font-size: 20px; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
 
     /* Buttons */
     .btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 10px 16px; border-radius: 8px; font-family: 'Outfit', sans-serif;
-      font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
       transition: all 0.15s ease;
     }
     .btn-primary { background: var(--blue); color: #fff; }
     .btn-primary:hover { background: var(--blue-dark); }
-    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.45); }
-    .btn-ghost:hover { background: rgba(255,255,255,0.24); }
+    .btn-secondary { background: var(--navy); color: #fff; }
+    .btn-secondary:hover { background: #14365b; }
     .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border); }
-    .btn-outline:hover { background: var(--bg); }
+    .btn-outline:hover { background: #F2F4F7; }
+    .btn-danger { background: #B3261E; color: #fff; }
+    .btn-danger:hover { background: #8f1d17; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Container & Cards */
-    .wrap { max-width: 1120px; margin: 22px auto 60px; padding: 0 20px; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 20px; margin-bottom: 18px;
-    }
-    .card h2 { font-size: 20px; margin-bottom: 4px; }
-    .sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+    /* Import Bar */
     .import-bar {
-      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
-      padding: 12px; background: #FAFBFD; border: 1px dashed #B8C4D0;
-      border-radius: 8px; margin-bottom: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 14px;
+      background: #F6F8FB;
+      border: 1px dashed #9EB0C4;
+      border-radius: 9px;
+      margin-bottom: 16px;
     }
-    .alert-banner {
-      background: var(--amber-bg); color: var(--amber-ink); border: 1px solid #F6D88C;
-      border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; font-weight: 500;
-      display: none;
+    .hidden { display: none !important; }
+
+    /* Auth Bar */
+    .auth-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid #BFD4EA;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
     }
-    .alert-banner.show { display: block; }
+    .auth-bar input { max-width: 240px; padding: 7px 10px; }
 
     /* Forms */
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
-    input, select, textarea {
-      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px;
-      font-family: 'Outfit', sans-serif; font-size: 14px; background: #fff; color: var(--ink);
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
-    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(27,115,187,0.3); border-color: var(--blue); }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(27,115,187,0.3);
+      border-color: var(--blue);
+    }
+    input[readonly] { background: #F3F6FA; color: var(--navy); font-weight: 600; }
 
     /* Division Status Badges */
-    .div-badges {
-      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-      margin-bottom: 14px;
-    }
+    .div-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
     .div-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      border: 1px solid var(--border); background: #fff; color: var(--ink); cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
     }
     .div-badge.needs { background: var(--amber-bg); border-color: #F6D88C; color: var(--amber-ink); }
-    .div-badge.logged { background: #F1F3F4; border-color: #D5DBE0; color: #666; opacity: 0.85; }
+    .div-badge.logged { background: #F1F3F4; border-color: #D5DBE0; color: #666; }
     .div-badge.active-div { outline: 2px solid var(--blue); outline-offset: 1px; }
 
-    /* Payout Slot Rows (Cash Only) */
+    /* Payout Slot Rows */
     .slot-card {
-      background: #FAFBFD; border: 1px solid var(--border); border-radius: 8px;
-      padding: 12px; margin-bottom: 10px;
-      display: grid; grid-template-columns: 92px 1.2fr 1fr 1fr 140px; gap: 10px; align-items: end;
+      background: #F7F9FC;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 92px 1.2fr 1fr 1fr 140px;
+      gap: 10px;
+      align-items: end;
     }
     @media (max-width: 900px) { .slot-card { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 560px) { .slot-card { grid-template-columns: 1fr; } }
     .place-badge {
-      font-family: 'Figtree', sans-serif; font-weight: 700; font-size: 14px;
-      color: var(--blue); padding: 9px 10px; background: #EBF3FA; border-radius: 7px; text-align: center;
+      font-family: 'Figtree', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--blue);
+      padding: 9px 10px;
+      background: #EBF3FA;
+      border-radius: 7px;
+      text-align: center;
     }
     .split-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
@@ -166,35 +324,67 @@
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #FAFAFA; font-weight: 600; }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #F6F8FB;
+      font-weight: 600;
+    }
     tr:last-child td { border-bottom: none; }
 
     /* Status Badges */
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; }
     .b-cleared { background: var(--green-bg); color: var(--green-ink); }
     .b-action { background: var(--red-bg); color: var(--red-ink); }
     .b-approaching { background: var(--amber-bg); color: var(--amber-ink); }
     .b-under { background: #F1F3F4; color: #555; }
 
-    /* Auth Bar & Modal & Toast */
-    .auth-bar {
-      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-      background: #EBF3FA; border: 1px solid #C5DDF2; border-radius: 8px;
-      padding: 10px 14px; margin-bottom: 18px; font-size: 13px;
+    .alert-banner {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border: 1px solid #F6D88C;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      display: none;
     }
-    .auth-bar input { max-width: 240px; padding: 6px 10px; }
+    .alert-banner.show { display: block; }
+
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(10,37,64,0.45);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,37,64,0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
     }
     .modal-backdrop.show { display: flex; }
     .modal {
-      background: var(--surface); border-radius: 12px; max-width: 480px; width: 100%;
-      padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+      background: var(--surface);
+      border-radius: 12px;
+      max-width: 560px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.22);
+      max-height: 88vh;
+      overflow-y: auto;
     }
-    .modal h3 { margin-bottom: 6px; }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-head img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
 
-    /* Microsoft/Fluent-style bottom-center toast */
+    /* Bottom-center toast (Microsoft/Fluent style) */
     .toast {
       position: fixed;
       bottom: 24px;
@@ -220,103 +410,154 @@
 <body>
 
   <header class="topbar">
-    <div class="brand">
+    <a class="brand" href="javascript:void(0)" onclick="switchTab('portal')">
       <img src="assets/NVClogo.png" alt="NVC Logo" onerror="this.style.display='none'" />
       <span>NVC Tournament Operations</span>
-    </div>
+    </a>
     <div class="top-right">
       <nav class="nav-pills" id="navPills">
-        <button class="pill active" data-tab="import"><span class="dot"></span>Import &amp; Weekends</button>
-        <button class="pill" data-tab="payouts"><span class="dot"></span>Payout Entry</button>
-        <button class="pill" data-tab="standings"><span class="dot"></span>Tax Watchlist</button>
-        <button class="pill" data-tab="w9"><span class="dot"></span>W-9 Tracker</button>
+        <button class="pill" data-tab="create">Create Weekend</button>
+        <button class="pill" data-tab="review">Review Weekends</button>
+        <button class="pill" data-tab="payouts">Manage Payouts</button>
+        <button class="pill" data-tab="standings">Seasonal Winnings</button>
+        <button class="pill" data-tab="w9">W-9 Tracker</button>
+        <button class="pill" data-tab="export">Treasurer Export</button>
       </nav>
       <button class="gear-btn" title="Settings" onclick="openSettings()">&#9881;</button>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="hero-inner">
-      <div class="hero-eyebrow">Newport Volleyball Club • Easton's Beach</div>
-      <h1>NVC Tournament<br />Operations</h1>
-      <p>Financial Reporting • Cash Payouts • Tax Compliance</p>
-      <div class="hero-actions">
-        <button class="btn btn-primary" onclick="switchTab('import')">Import Registration →</button>
-        <button class="btn btn-ghost" onclick="switchTab('payouts')">Record Winners</button>
+  <!-- PORTAL LANDING PAGE -->
+  <section class="panel active" id="tab-portal">
+    <div class="hero">
+      <div class="hero-inner">
+        <img class="hero-logo" src="assets/NVClogo.png" alt="NVC Logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="hero-eyebrow">Newport Volleyball Club • Easton's Beach</div>
+          <h1>NVC Tournament<br />Operations</h1>
+          <p>Financial Reporting • Cash Payouts • Tax Compliance</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="auth-bar">
+        <strong>Staff Token:</strong>
+        <input type="password" id="tokenInputPortal" placeholder="Enter staff passphrase" oninput="syncTokenInputs(this.value)" />
+        <button class="btn btn-primary" style="padding:7px 14px;font-size:13px;" onclick="saveTokenAndSync()">Connect</button>
+        <span id="syncStatusPortal" style="color:var(--muted);margin-left:auto;">Not synced yet</span>
+      </div>
+
+      <div class="portal-grid">
+        <button class="portal-card" onclick="switchTab('create')">
+          <img src="assets/NVClogo.png" alt="" onerror="this.style.display='none'" />
+          <div><h3>Create Weekend</h3><span>Import registrations &amp; close active weekend</span></div>
+        </button>
+        <button class="portal-card" onclick="switchTab('review')">
+          <img src="assets/NVClogo.png" alt="" onerror="this.style.display='none'" />
+          <div><h3>Review Weekends</h3><span>View logged days &amp; examine results</span></div>
+        </button>
+        <button class="portal-card" onclick="switchTab('payouts')">
+          <img src="assets/NVClogo.png" alt="" onerror="this.style.display='none'" />
+          <div><h3>Manage Payouts</h3><span>Record winners &amp; cash splits</span></div>
+        </button>
+        <button class="portal-card" onclick="switchTab('standings')">
+          <img src="assets/NVClogo.png" alt="" onerror="this.style.display='none'" />
+          <div><h3>Seasonal Winnings</h3><span>1099 threshold rollup</span></div>
+        </button>
+        <button class="portal-card" onclick="switchTab('w9')">
+          <img src="assets/NVClogo.png" alt="" onerror="this.style.display='none'" />
+          <div><h3>W-9 Tracker</h3><span>Update received W-9 forms</span></div>
+        </button>
+        <button class="portal-card" onclick="switchTab('export')">
+          <img src="assets/NVClogo.png" alt="" onerror="this.style.display='none'" />
+          <div><h3>Treasurer Export</h3><span>Weekend &amp; season-end flat CSVs</span></div>
+        </button>
       </div>
     </div>
   </section>
 
-  <main class="wrap">
-    <!-- Staff Token Bar -->
+  <!-- SHARED AUTH BAR FOR APP PAGES -->
+  <main class="wrap hidden" id="appMain">
     <div class="auth-bar">
       <strong>Staff Token:</strong>
-      <input type="password" id="tokenInput" placeholder="Enter staff passphrase" />
-      <button class="btn btn-primary" style="padding:6px 14px;font-size:13px;" onclick="saveTokenAndSync()">Connect &amp; Sync</button>
+      <input type="password" id="tokenInput" placeholder="Enter staff passphrase" oninput="syncTokenInputs(this.value)" />
+      <button class="btn btn-primary" style="padding:7px 14px;font-size:13px;" onclick="saveTokenAndSync()">Connect</button>
       <span id="syncStatus" style="color:var(--muted);margin-left:auto;">Not synced yet</span>
     </div>
 
-    <!-- TAB 1: IMPORT & WEEKENDS -->
-    <section class="panel active" id="tab-import">
+    <!-- PAGE 1: CREATE WEEKEND -->
+    <section class="panel" id="tab-create">
       <div class="card">
-        <h2>Import VolleyballLife Day</h2>
-        <p class="sub">Upload the VBL financial export CSV. <strong>Saturday</strong> imports non-Coed <code>REGISTERED</code> teams; <strong>Sunday</strong> imports Coed <code>REGISTERED</code> teams only. <code>WITHDREW</code> and <code>WAITLIST</code> rows are skipped.</p>
+        <h2>Create Weekend</h2>
+        <p class="sub">Import Registrations</p>
 
         <div class="import-bar">
           <input type="file" id="csvFile" accept=".csv" style="max-width:290px;" />
-          <button class="btn btn-primary" onclick="parseVblCsv('SAT')">Import Saturday (M/W)</button>
-          <button class="btn btn-outline" onclick="parseVblCsv('SUN')">Import Sunday (Coed)</button>
-          <span id="parseSummary" style="font-size:13px;color:var(--muted);">No CSV parsed yet.</span>
+          <button class="btn btn-primary" id="btnImportSat" onclick="parseVblCsv('SAT')">Import Saturday</button>
+          <button class="btn btn-secondary" id="btnSatRainout" onclick="markSaturdayRainedOut()">Saturday Rained Out</button>
+          <button class="btn btn-primary hidden" id="btnImportSun" onclick="parseVblCsv('SUN')">Import Sunday</button>
+          <span id="parseSummary" style="font-size:13px;color:var(--muted);">Nothing imported yet.</span>
         </div>
 
-        <div class="grid" style="margin-bottom:14px;">
-          <div>
-            <label>Event Day ID (Auto/Override)</label>
-            <input type="text" id="evIdOverride" placeholder="Auto-assigned on save" />
+        <div id="importedFieldsWrap" class="hidden">
+          <div class="grid" style="margin-bottom:14px;">
+            <div>
+              <label>Event Day ID</label>
+              <input type="text" id="evIdOverride" readonly />
+            </div>
+            <div>
+              <label>Event Date</label>
+              <input type="date" id="evDate" />
+            </div>
+            <div>
+              <label>Event Name</label>
+              <input type="text" id="evName" />
+            </div>
+            <div>
+              <label>Total Teams</label>
+              <input type="number" id="evTeams" min="0" value="0" />
+            </div>
+            <div>
+              <label>Walk-On Teams ($<span id="walkOnFeeLbl">10</span>/team)</label>
+              <input type="number" id="evWalkOns" min="0" value="0" />
+            </div>
+            <div>
+              <label>Staff / Comp Teams</label>
+              <input type="number" id="evStaffComps" min="0" value="0" />
+            </div>
           </div>
-          <div>
-            <label>Event Date</label>
-            <input type="date" id="evDate" />
+          <div style="margin-bottom:14px;">
+            <label>Notes</label>
+            <input type="text" id="evNotes" />
           </div>
-          <div>
-            <label>Event Name</label>
-            <input type="text" id="evName" placeholder="e.g., NVC Early Bird" />
-          </div>
-          <div>
-            <label>Total Teams (Registered)</label>
-            <input type="number" id="evTeams" min="0" value="0" />
-          </div>
-          <div>
-            <label>Walk-On Teams ($<span id="walkOnFeeLbl">10</span>/team)</label>
-            <input type="number" id="evWalkOns" min="0" value="0" />
-          </div>
+          <button class="btn btn-primary" onclick="submitEvent()">Save Tournament Day</button>
         </div>
-        <div style="margin-bottom:14px;">
-          <label>Notes</label>
-          <input type="text" id="evNotes" placeholder="Rainouts, promo codes, partner swaps..." />
-        </div>
-        <button class="btn btn-primary" onclick="submitEvent()">Save Tournament Day</button>
       </div>
 
-      <div class="card">
-        <h2>Weekend Closeout &amp; Treasurer CSV Export</h2>
-        <p class="sub">Close a weekend (including rainouts or single-day weekends) so the next weekend advances to the next consecutive ID, and download cash-only reconciliation CSVs.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
-          <div style="min-width:220px;">
-            <label>Select Weekend</label>
-            <select id="exportWeekendSelect"></select>
-          </div>
-          <button class="btn btn-outline" onclick="closeWeekend()">Close Weekend</button>
-          <button class="btn btn-primary" onclick="exportTreasurerCsv('weekend')">Export Weekend CSV</button>
-          <button class="btn btn-outline" onclick="exportTreasurerCsv('season')">Export Season Summary CSV</button>
+      <!-- CURRENT WEEKEND (Hidden if no open days) -->
+      <div class="card hidden" id="currentWeekendCard">
+        <h2>Current Weekend</h2>
+        <div class="table-wrap" style="margin:12px 0 16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Event ID</th><th>Date</th><th>Name</th><th class="num">Teams</th>
+                <th class="num">Walk-Ons</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="currentWeekendBody"></tbody>
+          </table>
         </div>
-        <div id="weekendSeqInfo" class="sub" style="margin-top:10px;margin-bottom:0;"></div>
+        <button class="btn btn-primary" onclick="openCloseWeekendModal()">Mark Weekend Complete</button>
       </div>
+    </section>
 
+    <!-- PAGE 2: REVIEW WEEKENDS -->
+    <section class="panel" id="tab-review">
       <div class="card">
-        <h2>Tournament Days</h2>
-        <p class="sub">Sorted by date (newest first). Each played day is stored separately (<code>SAT</code> / <code>SUN</code>) so weather cancellations never clobber the other day.</p>
-        <div class="table-wrap">
+        <h2>Review Weekends</h2>
+        <div class="table-wrap" style="margin-top:12px;">
           <table>
             <thead>
               <tr>
@@ -325,25 +566,24 @@
               </tr>
             </thead>
             <tbody id="eventsBody">
-              <tr><td colspan="8" style="color:var(--muted);">Connect with your staff token to load tournament days.</td></tr>
+              <tr><td colspan="8" style="color:var(--muted);">Connect to load tournament days.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: PAYOUT ENTRY (CASH ONLY) -->
+    <!-- PAGE 3: MANAGE PAYOUTS -->
     <section class="panel" id="tab-payouts">
       <div class="card">
-        <h2>Cash Payout Entry &amp; Winner Recorder (50/50 Split)</h2>
-        <p class="sub">All prize payouts are <strong>cash only</strong>. Amounts auto-calculate from the combined <strong>Open + AA</strong> team count in that group (Men's, Women's, or Coed). Open divisions with <span id="cutoffLbl">6</span>+ teams show two 3rd-place slots; AA divisions pay 1st &amp; 2nd only.</p>
-        <div class="grid" style="margin-bottom:14px;">
+        <h2>Manage Payouts</h2>
+        <div class="grid" style="margin:12px 0 14px;">
           <div>
             <label>Tournament Day</label>
             <select id="payEventSelect" onchange="onEventOrDivisionChange()"></select>
           </div>
           <div>
-            <label>Division (Cash Eligible)</label>
+            <label>Division</label>
             <select id="payDivision" onchange="onEventOrDivisionChange()"></select>
           </div>
           <div>
@@ -351,13 +591,12 @@
             <input type="number" id="payTeamCount" min="2" value="22" oninput="schedulePayoutQuote()" />
           </div>
           <div>
-            <label>Recorded By (Staff)</label>
-            <input type="text" id="payStaff" placeholder="e.g., Christina Fucci" />
+            <label>Recorded By</label>
+            <input type="text" id="payStaff" placeholder="Staff name" />
           </div>
         </div>
 
         <div class="div-badges" id="divisionBadges"></div>
-
         <datalist id="rosterOptions"></datalist>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
           <div id="rosterStatus" class="sub" style="margin-bottom:0;"></div>
@@ -371,12 +610,12 @@
       </div>
     </section>
 
-    <!-- TAB 3: TAX WATCHLIST -->
+    <!-- PAGE 4: SEASONAL WINNINGS -->
     <section class="panel" id="tab-standings">
       <div class="alert-banner" id="w9Alert"></div>
       <div class="card">
-        <h2>Season Tax Watchlist (1099 Rollup)</h2>
-        <p class="sub">Tracks season prize money totals so staff can collect W-9s at morning check-in. Active threshold: <strong id="threshLabel">$2,000</strong>.</p>
+        <h2>Seasonal Winnings</h2>
+        <p class="sub">Active 1099 threshold: <strong id="threshLabel">$2,000</strong>.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -386,19 +625,18 @@
               </tr>
             </thead>
             <tbody id="standingsBody">
-              <tr><td colspan="6" style="color:var(--muted);">Connect with your staff token to load standings.</td></tr>
+              <tr><td colspan="6" style="color:var(--muted);">Connect to load standings.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: W-9 TRACKER -->
+    <!-- PAGE 5: W-9 TRACKER -->
     <section class="panel" id="tab-w9">
       <div class="card">
-        <h2>Add / Update W-9 Status</h2>
-        <p class="sub">Record received W-9 forms so staff never asks the same player twice in a season.</p>
-        <div class="grid" style="margin-bottom:14px;">
+        <h2>W-9 Tracker</h2>
+        <div class="grid" style="margin:12px 0 14px;">
           <div>
             <label>Player Name (Flagged)</label>
             <select id="w9Name">
@@ -435,7 +673,7 @@
 
       <div class="card">
         <h2>Current W-9 Records</h2>
-        <div class="table-wrap">
+        <div class="table-wrap" style="margin-top:12px;">
           <table>
             <thead>
               <tr>
@@ -443,10 +681,34 @@
               </tr>
             </thead>
             <tbody id="w9Body">
-              <tr><td colspan="5" style="color:var(--muted);">Connect with your staff token to load W-9 records.</td></tr>
+              <tr><td colspan="5" style="color:var(--muted);">Connect to load W-9 records.</td></tr>
             </tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6: TREASURER EXPORT -->
+    <section class="panel" id="tab-export">
+      <div class="card">
+        <h2>Weekend Export</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px;">
+          <div style="min-width:240px;">
+            <label>Select Weekend</label>
+            <select id="exportWeekendSelect"></select>
+          </div>
+          <button class="btn btn-primary" onclick="exportTreasurerCsv('weekend')">Export Weekend CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Seasonal Export</h2>
+        <p class="sub">Optionally re-import fresh VolleyballLife CSVs for the season to calculate refund and fee deltas.</p>
+        <div class="import-bar">
+          <input type="file" id="seasonCsvFiles" accept=".csv" multiple style="max-width:340px;" />
+          <span id="seasonFilesStatus" style="font-size:13px;color:var(--muted);">No season-end CSVs selected.</span>
+        </div>
+        <button class="btn btn-primary" onclick="exportTreasurerCsv('season')">Export Season Summary CSV</button>
       </div>
     </section>
   </main>
@@ -454,8 +716,10 @@
   <!-- SETTINGS MODAL -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
-      <h3>App Settings</h3>
-      <p class="sub" style="margin-bottom:14px;">Tournament parameters stored on this device. Payout rates remain sheet-only in <code>Config</code>.</p>
+      <div class="modal-head">
+        <img src="assets/NVClogo.png" alt="NVC" onerror="this.style.display='none'" />
+        <h3>App Settings</h3>
+      </div>
       <div class="grid" style="grid-template-columns: 1fr 1fr; margin-bottom:16px;">
         <div>
           <label>Active Season</label>
@@ -479,8 +743,41 @@
         </div>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button class="btn btn-outline" onclick="closeSettings()">Cancel</button>
+        <button class="btn btn-secondary" onclick="closeSettings()">Cancel</button>
         <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLOSE WEEKEND CONFIRM MODAL -->
+  <div class="modal-backdrop" id="closeWeekendModal">
+    <div class="modal">
+      <div class="modal-head">
+        <img src="assets/NVClogo.png" alt="NVC" onerror="this.style.display='none'" />
+        <h3>Mark Weekend Complete?</h3>
+      </div>
+      <p id="closeWeekendSummary" style="margin-bottom:14px;color:var(--muted);"></p>
+      <div style="margin-bottom:16px;">
+        <label>Optional Note (e.g., Rainout)</label>
+        <input type="text" id="closeWeekendReason" placeholder="Optional" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeModal('closeWeekendModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmCloseWeekend()">Confirm Complete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMINE EVENT MODAL -->
+  <div class="modal-backdrop" id="examineModal">
+    <div class="modal">
+      <div class="modal-head">
+        <img src="assets/NVClogo.png" alt="NVC" onerror="this.style.display='none'" />
+        <h3 id="examineTitle">Event Details</h3>
+      </div>
+      <div id="examineBody" style="font-size:14px;"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+        <button class="btn btn-primary" onclick="closeModal('examineModal')">Close</button>
       </div>
     </div>
   </div>
@@ -494,20 +791,36 @@
     let state = { config: null, events: [], standings: [], w9: [], payouts: [], weekendState: null };
     let localSettings = JSON.parse(localStorage.getItem('nvc_settings') || '{}');
     let parsedCache = JSON.parse(localStorage.getItem('nvc_vbl_cache') || '{}');
+    let staffCompsCache = JSON.parse(localStorage.getItem('nvc_staff_comps') || '{}');
     let lastParsed = null;
     let latestQuote = null;
     let quoteTimer = null;
+    let satRainedOut = false;
 
     // ---------- INIT ----------
-    document.getElementById('tokenInput').value = localStorage.getItem('nvc_token') || '';
+    const savedTok = localStorage.getItem('nvc_token') || '';
+    syncTokenInputs(savedTok);
     document.getElementById('evDate').valueAsDate = new Date();
     document.querySelectorAll('#navPills .pill').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+    document.getElementById('seasonCsvFiles').addEventListener('change', ev => {
+      const count = ev.target.files ? ev.target.files.length : 0;
+      document.getElementById('seasonFilesStatus').textContent = count
+        ? `${count} CSV file(s) ready for refund/fee comparison.`
+        : 'No season-end CSVs selected.';
+    });
     applySettingsToUi();
     populateDivisionSelect(ALL_CASH_DIVISIONS);
     renderPayoutSlots(true, true);
-    if (document.getElementById('tokenInput').value) syncAll();
+    if (savedTok) syncAll();
+
+    function syncTokenInputs(val) {
+      const a = document.getElementById('tokenInput');
+      const b = document.getElementById('tokenInputPortal');
+      if (a && a.value !== val) a.value = val;
+      if (b && b.value !== val) b.value = val;
+    }
 
     function escapeAttr(s) {
       return String(s || '')
@@ -526,10 +839,8 @@
     function applySettingsToUi() {
       const thresh = Number(getSetting('TAX_THRESHOLD_1099', 2000));
       const walkFee = Number(getSetting('WALK_ON_FEE', 10));
-      const cutoff = Number(getSetting('OPEN_TWO_THIRD_CUTOFF', 6));
       document.getElementById('threshLabel').textContent = '$' + thresh.toLocaleString();
       document.getElementById('walkOnFeeLbl').textContent = walkFee;
-      document.getElementById('cutoffLbl').textContent = cutoff;
     }
 
     function openSettings() {
@@ -540,8 +851,10 @@
       document.getElementById('cfgCutoff').value = getSetting('OPEN_TWO_THIRD_CUTOFF', 6);
       document.getElementById('settingsModal').classList.add('show');
     }
-    function closeSettings() { document.getElementById('settingsModal').classList.remove('show'); }
-    async function saveSettings() {
+    function closeSettings() { closeModal('settingsModal'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    function saveSettings() {
       localSettings = {
         ACTIVE_SEASON: Number(document.getElementById('cfgSeason').value || 2027),
         TAX_THRESHOLD_1099: Number(document.getElementById('cfgThreshold').value || 2000),
@@ -557,14 +870,20 @@
     }
 
     function switchTab(tab) {
+      const isPortal = tab === 'portal';
+      document.getElementById('tab-portal').classList.toggle('active', isPortal);
+      document.getElementById('appMain').classList.toggle('hidden', isPortal);
+
       document.querySelectorAll('#navPills .pill').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+      document.querySelectorAll('#appMain .panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+
       if (tab === 'payouts') {
         populateDivisionOptionsForEvent();
         syncCombinedTeamCountForDivision();
         renderDivisionBadges();
         fetchPayoutQuote(true, true);
       }
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function showToast(msg, isErr = false) {
@@ -575,7 +894,12 @@
       window._toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
     }
 
-    function getToken() { return document.getElementById('tokenInput').value.trim(); }
+    function setSyncStatus(text) {
+      document.getElementById('syncStatus').textContent = text;
+      document.getElementById('syncStatusPortal').textContent = text;
+    }
+
+    function getToken() { return (document.getElementById('tokenInput').value || document.getElementById('tokenInputPortal').value).trim(); }
     function saveTokenAndSync() {
       const tok = getToken();
       if (!tok) return showToast('Please enter your staff token.', true);
@@ -587,7 +911,7 @@
     async function syncAll() {
       const tok = getToken();
       if (!tok) return;
-      document.getElementById('syncStatus').textContent = 'Syncing...';
+      setSyncStatus('Syncing...');
       try {
         const [bootRes, payRes] = await Promise.all([
           fetch(`${API_URL}?token=${encodeURIComponent(tok)}&action=bootstrap`).then(r => r.json()),
@@ -600,9 +924,9 @@
         };
         applySettingsToUi();
         renderAll();
-        document.getElementById('syncStatus').textContent = 'Synced ' + new Date().toLocaleTimeString();
+        setSyncStatus('Synced ' + new Date().toLocaleTimeString());
       } catch (err) {
-        document.getElementById('syncStatus').textContent = 'Sync error';
+        setSyncStatus('Sync error');
         showToast(err.message, true);
       }
     }
@@ -618,6 +942,37 @@
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'Request failed');
       return data;
+    }
+
+    // ---------- WEEKEND SEQUENCE & HELPERS ----------
+    function getWeekendKey(eventId) {
+      return String(eventId || '').replace(/-(SAT|SUN)(-\d+)?$/i, '');
+    }
+
+    function getOpenEvents() {
+      return (state.events || []).filter(e => e.Closeout_Status !== 'Closed');
+    }
+
+    function getNextPredictedEventId(day) {
+      const season = Number(getSetting('ACTIVE_SEASON', 2027));
+      const openEvents = getOpenEvents();
+      let seq;
+      if (openEvents.length > 0) {
+        const m = String(openEvents[0].Event_ID || '').match(/-(\d+)-(SAT|SUN)/i);
+        seq = m ? Number(m[1]) : 1;
+      } else {
+        const lastClosed = Number(state.weekendState?.lastClosedSeqBySeason?.[String(season)] || 0);
+        seq = lastClosed + 1;
+      }
+      const padded = String(seq).padStart(2, '0');
+      return `NVC-${season}-${padded}-${day}`;
+    }
+
+    function markSaturdayRainedOut() {
+      satRainedOut = true;
+      document.getElementById('btnImportSun').classList.remove('hidden');
+      document.getElementById('parseSummary').textContent = 'Saturday marked rained out. Choose Sunday CSV.';
+      showToast('Saturday rained out — Import Sunday unlocked.');
     }
 
     // ---------- VBL CSV PARSER ----------
@@ -641,63 +996,84 @@
       return neg ? -num : num;
     }
 
+    function extractVblStatsFromText(csvText, day) {
+      const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) return null;
+      const headers = parseCsvLine(lines[0]);
+      const idx = name => headers.findIndex(h => h.toLowerCase() === name.toLowerCase());
+      const iDate = idx('Date'), iEvent = idx('Event'), iDiv = idx('Division'), iTeam = idx('Team'), iStatus = idx('Status');
+      const iAmt = idx('Amount'), iPaid = idx('Amount Paid'), iRef = idx('Refunded');
+      const iVbl = idx('VBL Fee'), iAff = idx('Affiliate Fee'), iStripe = idx('Stripe Fee'), iPromo = idx('Promo Amount');
+
+      let registered = 0, skipped = 0;
+      const fin = { gross: 0, paid: 0, refunded: 0, promo: 0, vblFee: 0, affFee: 0, stripeFee: 0 };
+      const divCounts = {};
+      const rosters = {};
+      let eventName = '', eventDate = '';
+
+      for (let r = 1; r < lines.length; r++) {
+        const cols = parseCsvLine(lines[r]);
+        const status = (cols[iStatus] || '').toUpperCase();
+        const div = cols[iDiv] || '';
+        const isCoed = /coed/i.test(div);
+        const matchDay = day === 'SUN' ? isCoed : !isCoed;
+        if (!matchDay || status !== 'REGISTERED') { skipped++; continue; }
+
+        registered++;
+        if (!eventName && iEvent >= 0) eventName = cols[iEvent] || '';
+        if (!eventDate && iDate >= 0) eventDate = String(cols[iDate] || '').slice(0, 10);
+
+        divCounts[div] = (divCounts[div] || 0) + 1;
+        if (!rosters[div]) rosters[div] = [];
+        if (cols[iTeam]) rosters[div].push(cols[iTeam]);
+
+        if (iAmt >= 0) fin.gross += parseMoney(cols[iAmt]);
+        if (iPaid >= 0) fin.paid += parseMoney(cols[iPaid]);
+        if (iRef >= 0) fin.refunded += parseMoney(cols[iRef]);
+        if (iPromo >= 0) fin.promo += parseMoney(cols[iPromo]);
+        if (iVbl >= 0) fin.vblFee += parseMoney(cols[iVbl]);
+        if (iAff >= 0) fin.affFee += parseMoney(cols[iAff]);
+        if (iStripe >= 0) fin.stripeFee += parseMoney(cols[iStripe]);
+      }
+      return { day, date: eventDate, eventName, registered, skipped, fin, divCounts, rosters };
+    }
+
     function parseVblCsv(day) {
       const file = document.getElementById('csvFile').files[0];
-      if (!file) return showToast('Choose a VBL CSV file first.', true);
+      if (!file) return showToast('Choose a CSV file first.', true);
+
+      if (lastParsed && lastParsed.day === day) {
+        if (!confirm(`Overwrite the current ${day} preview?`)) return;
+      }
+
       const reader = new FileReader();
       reader.onload = ev => {
-        const lines = ev.target.result.split(/\r?\n/).filter(l => l.trim().length > 0);
-        if (lines.length < 2) return showToast('CSV appears empty.', true);
-        const headers = parseCsvLine(lines[0]);
-        const idx = name => headers.findIndex(h => h.toLowerCase() === name.toLowerCase());
-        const iDate = idx('Date'), iEvent = idx('Event'), iDiv = idx('Division'), iTeam = idx('Team'), iStatus = idx('Status');
-        const iAmt = idx('Amount'), iPaid = idx('Amount Paid'), iRef = idx('Refunded');
-        const iVbl = idx('VBL Fee'), iAff = idx('Affiliate Fee'), iStripe = idx('Stripe Fee'), iPromo = idx('Promo Amount');
+        const parsed = extractVblStatsFromText(ev.target.result, day);
+        if (!parsed) return showToast('CSV appears empty.', true);
 
-        let registered = 0, skipped = 0;
-        const fin = { gross: 0, paid: 0, refunded: 0, promo: 0, vblFee: 0, affFee: 0, stripeFee: 0 };
-        const divCounts = {};
-        const rosters = {};
-        let eventName = '', eventDate = '';
+        lastParsed = parsed;
+        document.getElementById('evIdOverride').value = getNextPredictedEventId(day);
+        document.getElementById('evTeams').value = parsed.registered;
+        document.getElementById('evWalkOns').value = 0;
+        document.getElementById('evStaffComps').value = 0;
+        document.getElementById('evNotes').value = '';
+        if (parsed.eventName) document.getElementById('evName').value = `${parsed.eventName} (${day})`;
+        if (parsed.date) document.getElementById('evDate').value = parsed.date;
 
-        for (let r = 1; r < lines.length; r++) {
-          const cols = parseCsvLine(lines[r]);
-          const status = (cols[iStatus] || '').toUpperCase();
-          const div = cols[iDiv] || '';
-          const isCoed = /coed/i.test(div);
-          const matchDay = day === 'SUN' ? isCoed : !isCoed;
-          if (!matchDay || status !== 'REGISTERED') { skipped++; continue; }
-
-          registered++;
-          if (!eventName && iEvent >= 0) eventName = cols[iEvent] || '';
-          if (!eventDate && iDate >= 0) eventDate = String(cols[iDate] || '').slice(0, 10);
-
-          divCounts[div] = (divCounts[div] || 0) + 1;
-          if (!rosters[div]) rosters[div] = [];
-          if (cols[iTeam]) rosters[div].push(cols[iTeam]);
-
-          if (iAmt >= 0) fin.gross += parseMoney(cols[iAmt]);
-          if (iPaid >= 0) fin.paid += parseMoney(cols[iPaid]);
-          if (iRef >= 0) fin.refunded += parseMoney(cols[iRef]);
-          if (iPromo >= 0) fin.promo += parseMoney(cols[iPromo]);
-          if (iVbl >= 0) fin.vblFee += parseMoney(cols[iVbl]);
-          if (iAff >= 0) fin.affFee += parseMoney(cols[iAff]);
-          if (iStripe >= 0) fin.stripeFee += parseMoney(cols[iStripe]);
+        document.getElementById('importedFieldsWrap').classList.remove('hidden');
+        if (day === 'SAT') {
+          document.getElementById('btnImportSun').classList.remove('hidden');
         }
-
-        lastParsed = { day, date: eventDate, registered, skipped, fin, divCounts, rosters };
-        document.getElementById('evTeams').value = registered;
-        if (eventName) document.getElementById('evName').value = `${eventName} (${day})`;
-        if (eventDate) document.getElementById('evDate').value = eventDate;
         document.getElementById('parseSummary').textContent =
-          `${day}: ${registered} registered (${Object.entries(divCounts).map(([k,v]) => `${k}: ${v}`).join(', ')})`;
-        showToast(`Parsed ${registered} ${day} registered teams.`);
+          `${day}: ${parsed.registered} registered (${Object.entries(parsed.divCounts).map(([k,v]) => `${k}: ${v}`).join(', ')})`;
+        showToast(`Imported ${parsed.registered} ${day} teams.`);
       };
       reader.readAsText(file);
     }
 
     // ---------- RENDERERS ----------
     function renderAll() {
+      renderCurrentWeekend();
       renderEvents();
       renderStandings();
       renderW9();
@@ -711,21 +1087,38 @@
       return '$' + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function getWeekendKey(eventId) {
-      return String(eventId || '').replace(/-(SAT|SUN)(-\d+)?$/i, '');
+    function renderCurrentWeekend() {
+      const card = document.getElementById('currentWeekendCard');
+      const tb = document.getElementById('currentWeekendBody');
+      const openEvents = getOpenEvents();
+
+      if (openEvents.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      card.classList.remove('hidden');
+      const hasSat = openEvents.some(e => /SAT/i.test(e.Event_ID));
+      if (hasSat) {
+        document.getElementById('btnImportSun').classList.remove('hidden');
+      }
+
+      tb.innerHTML = openEvents.map(ev => `
+        <tr>
+          <td class="num"><strong>${escapeAttr(ev.Event_ID || '')}</strong></td>
+          <td class="num">${String(ev.Event_Date || '').slice(0, 10)}</td>
+          <td>${escapeAttr(ev.Event_Name || '')}</td>
+          <td class="num">${ev.Total_Teams || 0}</td>
+          <td class="num">${ev.Walk_On_Teams || 0}</td>
+          <td><span class="badge b-approaching">${escapeAttr(ev.Closeout_Status || 'Open')}</span></td>
+        </tr>
+      `).join('');
     }
 
     function renderEvents() {
       const tb = document.getElementById('eventsBody');
       const sel = document.getElementById('payEventSelect');
       const wkSel = document.getElementById('exportWeekendSelect');
-      const seqInfo = document.getElementById('weekendSeqInfo');
-
-      const season = Number(getSetting('ACTIVE_SEASON', 2027));
-      const lastClosed = Number(state.weekendState?.lastClosedSeqBySeason?.[String(season)] || 0);
-      if (seqInfo) {
-        seqInfo.textContent = `Season ${season}: Last closed weekend #${lastClosed} • Next weekend ID sequence will be #${lastClosed + 1}.`;
-      }
 
       if (!state.events || state.events.length === 0) {
         tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">No tournament days logged yet.</td></tr>';
@@ -742,18 +1135,24 @@
       });
 
       const prevEvId = sel.value;
-      tb.innerHTML = sortedEvents.map(ev => `
-        <tr>
-          <td class="num"><strong>${escapeAttr(ev.Event_ID || '')}</strong></td>
-          <td class="num">${String(ev.Event_Date || '').slice(0, 10)}</td>
-          <td>${escapeAttr(ev.Event_Name || '')}</td>
-          <td class="num">${ev.Total_Teams || 0}</td>
-          <td class="num">${ev.Walk_On_Teams || 0}</td>
-          <td class="num">${fmtMoney(ev.Total_Prize_Pool)}</td>
-          <td><span class="badge ${ev.Closeout_Status === 'Closed' ? 'b-cleared' : 'b-under'}">${ev.Closeout_Status || 'Open'}</span></td>
-          <td>${ev.Closeout_Status === 'Closed' ? '' : `<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="closeEvent('${escapeAttr(ev.Event_ID)}')">Close</button>`}</td>
-        </tr>
-      `).join('');
+      tb.innerHTML = sortedEvents.map(ev => {
+        const isClosed = ev.Closeout_Status === 'Closed';
+        const actionBtn = isClosed
+          ? `<button class="btn btn-outline" style="padding:4px 10px;font-size:12px;" onclick="examineEvent('${escapeAttr(ev.Event_ID)}')">Examine</button>`
+          : `<button class="btn btn-primary" style="padding:4px 10px;font-size:12px;" onclick="jumpToPayouts('${escapeAttr(ev.Event_ID)}')">Manage Payouts</button>`;
+        return `
+          <tr>
+            <td class="num"><strong>${escapeAttr(ev.Event_ID || '')}</strong></td>
+            <td class="num">${String(ev.Event_Date || '').slice(0, 10)}</td>
+            <td>${escapeAttr(ev.Event_Name || '')}</td>
+            <td class="num">${ev.Total_Teams || 0}</td>
+            <td class="num">${ev.Walk_On_Teams || 0}</td>
+            <td class="num">${fmtMoney(ev.Total_Prize_Pool)}</td>
+            <td><span class="badge ${isClosed ? 'b-cleared' : 'b-under'}">${ev.Closeout_Status || 'Open'}</span></td>
+            <td>${actionBtn}</td>
+          </tr>
+        `;
+      }).join('');
 
       sel.innerHTML = sortedEvents.map(ev =>
         `<option value="${escapeAttr(ev.Event_ID)}" data-date="${String(ev.Event_Date || '').slice(0,10)}">${escapeAttr(ev.Event_ID)} — ${escapeAttr(ev.Event_Name || 'Untitled')}</option>`
@@ -764,6 +1163,35 @@
       const prevWk = wkSel.value;
       wkSel.innerHTML = weekends.map(w => `<option value="${escapeAttr(w)}">${escapeAttr(w)}</option>`).join('');
       if (prevWk && weekends.includes(prevWk)) wkSel.value = prevWk;
+    }
+
+    function jumpToPayouts(eventId) {
+      document.getElementById('payEventSelect').value = eventId;
+      switchTab('payouts');
+    }
+
+    function examineEvent(eventId) {
+      const ev = (state.events || []).find(e => e.Event_ID === eventId);
+      if (!ev) return;
+      const rows = (state.payouts || []).filter(p => String(p.Event_ID) === String(eventId));
+      document.getElementById('examineTitle').textContent = `${ev.Event_ID} — ${ev.Event_Name || ''}`;
+      let html = `
+        <p style="margin-bottom:10px;color:var(--muted);">
+          Date: <strong>${String(ev.Event_Date || '').slice(0,10)}</strong> •
+          Teams: <strong>${ev.Total_Teams || 0}</strong> •
+          Walk-Ons: <strong>${ev.Walk_On_Teams || 0}</strong> •
+          Cash Pool: <strong>${fmtMoney(ev.Total_Prize_Pool)}</strong>
+        </p>
+      `;
+      if (rows.length === 0) {
+        html += `<p style="color:var(--muted);">No payout rows logged for this day.</p>`;
+      } else {
+        html += `<div class="table-wrap"><table><thead><tr><th>Division</th><th>Place</th><th>Player</th><th class="num">Amount</th></tr></thead><tbody>` +
+          rows.map(r => `<tr><td>${escapeAttr(r.Division)}</td><td>${escapeAttr(r.Placement)}</td><td>${escapeAttr(r.Player_Name)}</td><td class="num">${fmtMoney(r.Payout_Amount)}</td></tr>`).join('') +
+          `</tbody></table></div>`;
+      }
+      document.getElementById('examineBody').innerHTML = html;
+      document.getElementById('examineModal').classList.add('show');
     }
 
     function findCachedEntry(evId) {
@@ -810,16 +1238,13 @@
 
     function populateDivisionOptionsForEvent() {
       const evId = document.getElementById('payEventSelect').value;
-      const divs = getActiveDivisionsForEvent(evId);
-      populateDivisionSelect(divs);
+      populateDivisionSelect(getActiveDivisionsForEvent(evId));
     }
 
     function getLoggedDivisionsForEvent(evId) {
       const logged = new Set();
       (state.payouts || []).forEach(p => {
-        if (String(p.Event_ID) === String(evId) && p.Division) {
-          logged.add(String(p.Division).trim());
-        }
+        if (String(p.Event_ID) === String(evId) && p.Division) logged.add(String(p.Division).trim());
       });
       return logged;
     }
@@ -833,19 +1258,14 @@
 
       container.innerHTML = divs.map(div => {
         const isLogged = logged.has(div);
-        const cls = [
-          'div-badge',
-          isLogged ? 'logged' : 'needs',
-          div === activeDiv ? 'active-div' : '',
-        ].filter(Boolean).join(' ');
-        const label = isLogged ? `✓ ${div} (Logged)` : `• ${div} (Needs Results)`;
+        const cls = ['div-badge', isLogged ? 'logged' : 'needs', div === activeDiv ? 'active-div' : ''].filter(Boolean).join(' ');
+        const label = isLogged ? `${div} — Logged` : `${div} — Needs Results`;
         return `<button type="button" class="${cls}" onclick="selectDivisionFromBadge('${escapeAttr(div)}')">${escapeAttr(label)}</button>`;
       }).join('');
     }
 
     function selectDivisionFromBadge(div) {
-      const sel = document.getElementById('payDivision');
-      sel.value = div;
+      document.getElementById('payDivision').value = div;
       onEventOrDivisionChange();
     }
 
@@ -854,14 +1274,9 @@
       const evId = document.getElementById('payEventSelect').value;
       const entry = findCachedEntry(evId);
       if (!entry?.divCounts) return;
-
       const prefix = div.startsWith('Mens') ? 'Mens' : (div.startsWith('Womens') ? 'Womens' : 'Coed');
-      const openCount = Number(entry.divCounts[`${prefix} Open`] || 0);
-      const aaCount = Number(entry.divCounts[`${prefix} AA`] || 0);
-      const combined = openCount + aaCount;
-      if (combined > 0) {
-        document.getElementById('payTeamCount').value = combined;
-      }
+      const combined = Number(entry.divCounts[`${prefix} Open`] || 0) + Number(entry.divCounts[`${prefix} AA`] || 0);
+      if (combined > 0) document.getElementById('payTeamCount').value = combined;
     }
 
     function onEventOrDivisionChange() {
@@ -888,9 +1303,7 @@
         const url = `${API_URL}?token=${encodeURIComponent(tok)}&action=calculate_payouts&division=${encodeURIComponent(div)}&openAaCount=${encodeURIComponent(openAaCount)}`;
         const res = await fetch(url);
         const data = await res.json();
-        if (data.ok && data.payouts) {
-          latestQuote = data.payouts;
-        }
+        if (data.ok && data.payouts) latestQuote = data.payouts;
       } catch (_) {}
       renderPayoutSlots(overwriteAmounts, clearSlots);
     }
@@ -917,29 +1330,20 @@
       }));
 
       const rosterList = [...new Set(findCachedRoster(evId, div))];
-      const dl = document.getElementById('rosterOptions');
-      dl.innerHTML = rosterList.map(t => `<option value="${escapeAttr(t)}"></option>`).join('');
-
+      document.getElementById('rosterOptions').innerHTML = rosterList.map(t => `<option value="${escapeAttr(t)}"></option>`).join('');
       document.getElementById('rosterStatus').textContent = rosterList.length
-        ? `Loaded ${rosterList.length} imported teams for ${div}. Amounts auto-populate from Config.`
-        : `No cached VBL roster for ${evId || 'this event'} / ${div} — you can still type player names manually.`;
+        ? `${rosterList.length} imported teams loaded for ${div}.`
+        : `No cached roster for ${div} — manual entry enabled.`;
 
       let places = ['1st', '2nd'];
-      if (isOpen) {
-        places = openCount >= cutoff ? ['1st', '2nd', '3rd', '3rd'] : ['1st', '2nd', '3rd'];
-      }
+      if (isOpen) places = openCount >= cutoff ? ['1st', '2nd', '3rd', '3rd'] : ['1st', '2nd', '3rd'];
 
       const selectOptions = rosterList.length
         ? `<option value="">Pick imported team...</option>` + rosterList.map(t => `<option value="${escapeAttr(t)}">${escapeAttr(t)}</option>`).join('')
         : `<option value="">No imported teams cached</option>`;
 
       const q = latestQuote || {};
-      const defaultFor = pl => {
-        if (pl === '1st') return q.first ?? '';
-        if (pl === '2nd') return q.second ?? '';
-        if (pl === '3rd') return q.third ?? '';
-        return '';
-      };
+      const defaultFor = pl => pl === '1st' ? (q.first ?? '') : pl === '2nd' ? (q.second ?? '') : pl === '3rd' ? (q.third ?? '') : '';
 
       document.getElementById('payoutSlots').innerHTML = places.map((pl, idx) => {
         const prev = existingCards[idx] || {};
@@ -973,11 +1377,9 @@
     function applySlotTeamPick(sel) {
       if (!sel.value) return;
       const card = sel.closest('.slot-card');
-      const p1 = card.querySelector('.p1');
-      const p2 = card.querySelector('.p2');
       const parts = sel.value.split(' / ').map(s => s.trim());
-      p1.value = parts[0] || sel.value;
-      if (parts.length > 1) p2.value = parts.slice(1).join(' / ');
+      card.querySelector('.p1').value = parts[0] || sel.value;
+      if (parts.length > 1) card.querySelector('.p2').value = parts.slice(1).join(' / ');
     }
 
     function maybeSplitTeam(input) {
@@ -1028,18 +1430,16 @@
 
     function renderW9() {
       const sel = document.getElementById('w9Name');
-      if (sel) {
-        const prev = sel.value;
-        const flagged = (state.standings || []).filter(r => {
-          const onFile = r.W9_On_File === true || r.W9_On_File === 'TRUE';
-          const flag = String(r.Compliance_Flag || '');
-          return !onFile || flag === 'Action Required' || flag === 'Approaching';
-        });
-        const names = [...new Set(flagged.map(r => String(r.Player_Name || '').trim()).filter(Boolean))];
-        sel.innerHTML = '<option value="">Select flagged player...</option>' +
-          names.map(n => `<option value="${escapeAttr(n)}">${escapeAttr(n)}</option>`).join('');
-        if (prev && names.includes(prev)) sel.value = prev;
-      }
+      const prev = sel.value;
+      const flagged = (state.standings || []).filter(r => {
+        const onFile = r.W9_On_File === true || r.W9_On_File === 'TRUE';
+        const flag = String(r.Compliance_Flag || '');
+        return !onFile || flag === 'Action Required' || flag === 'Approaching';
+      });
+      const names = [...new Set(flagged.map(r => String(r.Player_Name || '').trim()).filter(Boolean))];
+      sel.innerHTML = '<option value="">Select flagged player...</option>' +
+        names.map(n => `<option value="${escapeAttr(n)}">${escapeAttr(n)}</option>`).join('');
+      if (prev && names.includes(prev)) sel.value = prev;
 
       const tb = document.getElementById('w9Body');
       if (!state.w9 || state.w9.length === 0) {
@@ -1057,13 +1457,63 @@
       `).join('');
     }
 
-    // ---------- TREASURER CSV EXPORT (CASH ONLY) ----------
+    // ---------- TREASURER CSV EXPORT ("ONE EXPORT TO RULE THEM ALL") ----------
     function csvEsc(v) {
       const s = String(v === undefined || v === null ? '' : v);
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     }
 
-    function exportTreasurerCsv(scope) {
+    function getDivisionPayoutCols(eventId) {
+      const out = {
+        MO_1st: 0, MO_2nd: 0, MO_3rd_A: 0, MO_3rd_B: 0, MO_Subtotal: 0,
+        WO_1st: 0, WO_2nd: 0, WO_3rd_A: 0, WO_3rd_B: 0, WO_Subtotal: 0,
+        CO_1st: 0, CO_2nd: 0, CO_3rd_A: 0, CO_3rd_B: 0, CO_Subtotal: 0,
+        MAA_1st: 0, MAA_2nd: 0, MAA_Subtotal: 0,
+        WAA_1st: 0, WAA_2nd: 0, WAA_Subtotal: 0,
+      };
+      const thirdsSeen = { MO: 0, WO: 0, CO: 0 };
+      const teamTotals = {};
+      (state.payouts || []).filter(p => String(p.Event_ID) === String(eventId)).forEach(p => {
+        const div = String(p.Division || '').toLowerCase();
+        const prefix = div.includes('coed open') ? 'CO'
+          : div.includes('womens open') ? 'WO'
+          : div.includes('mens open') ? 'MO'
+          : div.includes('womens aa') ? 'WAA'
+          : div.includes('mens aa') ? 'MAA' : '';
+        if (!prefix) return;
+        const pl = String(p.Placement || '').toLowerCase();
+        const key = `${prefix}|${pl}`;
+        const amt = Number(p.Payout_Amount || 0);
+        if (!teamTotals[key]) teamTotals[key] = 0;
+        teamTotals[key] += amt;
+        if (pl.startsWith('1')) out[`${prefix}_1st`] += amt;
+        else if (pl.startsWith('2')) out[`${prefix}_2nd`] += amt;
+        else if (pl.startsWith('3') && (prefix === 'MO' || prefix === 'WO' || prefix === 'CO')) {
+          thirdsSeen[prefix]++;
+          if (thirdsSeen[prefix] <= 2) out[`${prefix}_3rd_A`] += amt;
+          else out[`${prefix}_3rd_B`] += amt;
+        }
+        out[`${prefix}_Subtotal`] += amt;
+      });
+      return out;
+    }
+
+    async function readFreshSeasonCsvs() {
+      const files = [...(document.getElementById('seasonCsvFiles').files || [])];
+      const byDateDay = {};
+      for (const file of files) {
+        const text = await file.text();
+        for (const day of ['SAT', 'SUN']) {
+          const parsed = extractVblStatsFromText(text, day);
+          if (parsed && parsed.registered > 0 && parsed.date) {
+            byDateDay[`${parsed.date}|${day}`] = parsed.fin;
+          }
+        }
+      }
+      return byDateDay;
+    }
+
+    async function exportTreasurerCsv(scope) {
       if (!state.events || state.events.length === 0) return showToast('No events to export yet.', true);
       const walkFee = Number(getSetting('WALK_ON_FEE', 10));
       const wkKey = document.getElementById('exportWeekendSelect').value;
@@ -1072,42 +1522,56 @@
         : state.events;
 
       if (rows.length === 0) return showToast('No matching rows for export.', true);
+      const freshMap = scope === 'season' ? await readFreshSeasonCsvs() : {};
 
+      const divHeaders = [
+        'MO_1st','MO_2nd','MO_3rd_A','MO_3rd_B','MO_Subtotal',
+        'WO_1st','WO_2nd','WO_3rd_A','WO_3rd_B','WO_Subtotal',
+        'CO_1st','CO_2nd','CO_3rd_A','CO_3rd_B','CO_Subtotal',
+        'MAA_1st','MAA_2nd','MAA_Subtotal','WAA_1st','WAA_2nd','WAA_Subtotal'
+      ];
       const header = [
         'Weekend_Key', 'Event_ID', 'Day', 'Event_Date', 'Event_Name',
-        'Total_Teams', 'Walk_On_Teams', 'Walk_On_Fees_Collected',
+        'Total_Teams', 'Staff_Comp_Teams', 'Paid_Teams', 'Walk_On_Teams', 'Walk_On_Fees_Collected', 'Division_Counts',
         'VBL_Gross_Amount', 'VBL_Amount_Paid', 'VBL_Refunded', 'VBL_Promo_Amount',
         'VBL_Fee', 'Affiliate_Fee', 'Stripe_Fee',
-        'Cash_Payouts_Total', 'Closeout_Status', 'Closed_By', 'Closed_At', 'Notes'
+        'Season_End_Refunded', 'Delta_Refunded',
+        ...divHeaders,
+        'Cash_Payouts_Total', 'Net_Cash_After_Payouts',
+        'Closeout_Status', 'Closed_By', 'Closed_At', 'Notes'
       ];
       const out = [header.join(',')];
-      let totTeams = 0, totWalk = 0, totWalkFees = 0, totCash = 0;
 
       rows.forEach(ev => {
-        const c = findCachedEntry(ev.Event_ID) || { fin: {} };
+        const c = findCachedEntry(ev.Event_ID) || { fin: {}, divCounts: {} };
         const fin = c.fin || {};
         const day = /SUN/i.test(ev.Event_ID) ? 'SUN' : (/SAT/i.test(ev.Event_ID) ? 'SAT' : '');
+        const evDate = String(ev.Event_Date || '').slice(0, 10);
         const teams = Number(ev.Total_Teams || 0);
+        const staffComps = Number(staffCompsCache[ev.Event_ID] || 0);
+        const paidTeams = Math.max(0, teams - staffComps);
         const walks = Number(ev.Walk_On_Teams || 0);
         const wFees = walks * walkFee;
         const cash = Number(ev.Total_Prize_Pool || 0);
-        totTeams += teams; totWalk += walks; totWalkFees += wFees; totCash += cash;
+        const divCountStr = Object.entries(c.divCounts || {}).map(([k, v]) => `${k}:${v}`).join(' | ');
+        const divCols = getDivisionPayoutCols(ev.Event_ID);
+
+        const freshFin = freshMap[`${evDate}|${day}`];
+        const seRefund = freshFin ? Number(freshFin.refunded || 0) : '';
+        const deltaRefund = freshFin ? (Number(freshFin.refunded || 0) - Number(fin.refunded || 0)).toFixed(2) : '';
+        const netCash = ((fin.paid || 0) - (fin.vblFee || 0) - (fin.affFee || 0) - (fin.stripeFee || 0) + wFees) - cash;
 
         out.push([
-          getWeekendKey(ev.Event_ID), ev.Event_ID, day, String(ev.Event_Date || '').slice(0,10), ev.Event_Name,
-          teams, walks, wFees.toFixed(2),
+          getWeekendKey(ev.Event_ID), ev.Event_ID, day, evDate, ev.Event_Name,
+          teams, staffComps, paidTeams, walks, wFees.toFixed(2), divCountStr,
           (fin.gross || 0).toFixed(2), (fin.paid || 0).toFixed(2), (fin.refunded || 0).toFixed(2), (fin.promo || 0).toFixed(2),
           (fin.vblFee || 0).toFixed(2), (fin.affFee || 0).toFixed(2), (fin.stripeFee || 0).toFixed(2),
-          cash.toFixed(2), ev.Closeout_Status || 'Open', ev.Closed_By || '', ev.Closed_At || '', ev.Notes || ''
+          seRefund === '' ? '' : seRefund.toFixed(2), deltaRefund,
+          ...divHeaders.map(h => divCols[h].toFixed(2)),
+          cash.toFixed(2), netCash.toFixed(2),
+          ev.Closeout_Status || 'Open', ev.Closed_By || '', ev.Closed_At || '', ev.Notes || ''
         ].map(csvEsc).join(','));
       });
-
-      out.push([
-        scope === 'weekend' ? `${wkKey} TOTAL` : 'SEASON TOTAL', '', '', '', '',
-        totTeams, totWalk, totWalkFees.toFixed(2),
-        '', '', '', '', '', '', '',
-        totCash.toFixed(2), '', '', '', ''
-      ].map(csvEsc).join(','));
 
       const blob = new Blob([out.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -1138,8 +1602,53 @@
             parsedCache[res.eventId] = lastParsed;
             localStorage.setItem('nvc_vbl_cache', JSON.stringify(parsedCache));
           }
-          document.getElementById('evIdOverride').value = '';
+          if (res.eventId) {
+            staffCompsCache[res.eventId] = Number(document.getElementById('evStaffComps').value || 0);
+            localStorage.setItem('nvc_staff_comps', JSON.stringify(staffCompsCache));
+          }
           showToast(`Saved ${res.eventId}`);
+          syncAll();
+        }
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    function openCloseWeekendModal() {
+      const openEvents = getOpenEvents();
+      if (openEvents.length === 0) return;
+      const wkKey = getWeekendKey(openEvents[0].Event_ID);
+      document.getElementById('closeWeekendSummary').textContent =
+        `Close ${wkKey} (${openEvents.length} day(s): ${openEvents.map(e => e.Event_ID).join(', ')})?`;
+      document.getElementById('closeWeekendReason').value = '';
+      document.getElementById('closeWeekendModal').classList.add('show');
+    }
+
+    async function confirmCloseWeekend() {
+      const openEvents = getOpenEvents();
+      if (openEvents.length === 0) return;
+      const wkKey = getWeekendKey(openEvents[0].Event_ID);
+      const season = Number(getSetting('ACTIVE_SEASON', 2027));
+      const seqMatch = wkKey.match(/-(\d+)$/);
+      const weekendSeq = seqMatch ? Number(seqMatch[1]) : undefined;
+      const reason = document.getElementById('closeWeekendReason').value.trim();
+
+      closeModal('closeWeekendModal');
+      try {
+        const res = await postAction({
+          action: 'close_weekend',
+          season,
+          weekendKey: wkKey,
+          weekendSeq,
+          eventIds: openEvents.map(e => e.Event_ID),
+          reason,
+          closedBy: 'Staff',
+        });
+        if (res) {
+          satRainedOut = false;
+          document.getElementById('importedFieldsWrap').classList.add('hidden');
+          document.getElementById('btnImportSun').classList.add('hidden');
+          document.getElementById('parseSummary').textContent = 'Nothing imported yet.';
+          lastParsed = null;
+          showToast(`Completed ${wkKey}. Next weekend sequence: #${res.nextWeekendSeq}.`);
           syncAll();
         }
       } catch (err) { showToast(err.message, true); }
@@ -1190,43 +1699,6 @@
           notes: document.getElementById('w9Notes').value.trim(),
         });
         if (res) { showToast(`${res.updated ? 'Updated' : 'Added'} W-9 for ${res.playerName}.`); syncAll(); }
-      } catch (err) { showToast(err.message, true); }
-    }
-
-    async function closeEvent(eventId) {
-      try {
-        const res = await postAction({ action: 'close_event', eventId, closedBy: 'Staff' });
-        if (res) { showToast(`${eventId} marked Closed.`); syncAll(); }
-      } catch (err) { showToast(err.message, true); }
-    }
-
-    async function closeWeekend() {
-      const wkKey = document.getElementById('exportWeekendSelect').value;
-      if (!wkKey) return showToast('Select a weekend to close.', true);
-      const matchingEvents = (state.events || []).filter(e => getWeekendKey(e.Event_ID) === wkKey);
-      const reason = matchingEvents.length < 2
-        ? prompt(`Closing ${wkKey} with ${matchingEvents.length} day(s) logged. Optional note (e.g., Rainout):`, 'Rainout / Single-day')
-        : '';
-      if (reason === null) return;
-
-      const season = Number(getSetting('ACTIVE_SEASON', 2027));
-      const seqMatch = wkKey.match(/-(\d+)$/);
-      const weekendSeq = seqMatch ? Number(seqMatch[1]) : undefined;
-
-      try {
-        const res = await postAction({
-          action: 'close_weekend',
-          season,
-          weekendKey: wkKey,
-          weekendSeq,
-          eventIds: matchingEvents.map(e => e.Event_ID),
-          reason: reason || '',
-          closedBy: 'Staff',
-        });
-        if (res) {
-          showToast(`Closed ${wkKey}. Next weekend sequence: #${res.nextWeekendSeq}.`);
-          syncAll();
-        }
       } catch (err) { showToast(err.message, true); }
     }
   </script>
