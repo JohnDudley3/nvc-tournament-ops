@@ -229,6 +229,22 @@
     }
     .card h2 { font-size: 20px; margin-bottom: 4px; }
     .sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+    .field-hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Inline Link */
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--blue);
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .link-btn:hover { color: var(--blue-dark); }
 
     /* Buttons */
     .btn {
@@ -346,7 +362,15 @@
 
     /* Search box */
     .search-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .search-bar input { width: 210px; padding: 7px 11px; font-size: 13px; }
+    .search-bar input {
+      width: 220px;
+      padding: 7px 11px 7px 34px;
+      font-size: 13px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23525B66' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 10px center;
+      background-size: 14px 14px;
+    }
 
     /* Division Status Badges */
     .div-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
@@ -404,7 +428,6 @@
     }
     th.sortable { cursor: pointer; user-select: none; }
     th.sortable:hover { color: var(--blue); }
-    tr.highlight-row td { background: #FEF7E0 !important; transition: background 0.3s ease; }
     tr:last-child td { border-bottom: none; }
 
     /* Status Badges */
@@ -523,19 +546,19 @@
         </button>
         <button class="portal-card" onclick="switchTab('review')">
           <img src="assets/NVClogo.png" alt="" onerror="this.style.display='none'" />
-          <div><h3>Review Weekends</h3><span>View logged days &amp; examine results</span></div>
+          <div><h3>Review Weekends</h3><span>View Logged Days &amp; Examine Results</span></div>
         </button>
         <button class="portal-card" onclick="switchTab('payouts')">
           <img src="assets/NVClogo.png" alt="" onerror="this.style.display='none'" />
-          <div><h3>Manage Payouts</h3><span>Record winners &amp; cash splits</span></div>
+          <div><h3>Manage Payouts</h3><span>Record Winners &amp; Cash Splits</span></div>
         </button>
         <button class="portal-card" onclick="switchTab('standings')">
           <img src="assets/NVClogo.png" alt="" onerror="this.style.display='none'" />
-          <div><h3>Seasonal Winnings</h3><span>1099 threshold rollup</span></div>
+          <div><h3>Seasonal Winnings</h3><span>1099 Threshold Rollup</span></div>
         </button>
         <button class="portal-card" onclick="switchTab('w9')">
           <img src="assets/NVClogo.png" alt="" onerror="this.style.display='none'" />
-          <div><h3>W-9 Tracker</h3><span>Update received W-9 forms</span></div>
+          <div><h3>W-9 Tracker</h3><span>Update Received W-9 Forms</span></div>
         </button>
         <button class="portal-card" onclick="switchTab('export')">
           <img src="assets/NVClogo.png" alt="" onerror="this.style.display='none'" />
@@ -559,7 +582,7 @@
       <section class="panel" id="tab-create">
         <div class="card">
           <h2>Create Weekend</h2>
-          <p class="sub">Import Registrations</p>
+          <p class="sub">Import VBL financial reports to get registration information</p>
 
           <div class="import-bar">
             <input type="file" id="csvFile" accept=".csv" style="max-width:290px;" />
@@ -590,10 +613,12 @@
               <div>
                 <label>Walk-On Teams ($<span id="walkOnFeeLbl">10</span>/team)</label>
                 <input type="number" id="evWalkOns" min="0" value="0" />
+                <div class="field-hint">Enter walk-on teams manually if any</div>
               </div>
               <div>
-                <label>Staff / Comp Teams</label>
-                <input type="number" id="evStaffComps" min="0" value="0" />
+                <label>Staff Players</label>
+                <input type="number" id="evStaffPlayers" min="0" value="0" />
+                <div class="field-hint">Enter number of staff players (0.5 team each)</div>
               </div>
             </div>
             <div style="margin-bottom:14px;">
@@ -648,20 +673,23 @@
           <div class="grid" style="margin:12px 0 14px;">
             <div style="max-width:420px;">
               <label>Tournament Day</label>
-              <select id="payEventSelect" onchange="onEventOrDivisionChange()"></select>
+              <select id="payEventSelect" onchange="onEventChange()"></select>
             </div>
-            <div class="payout-detail hidden" id="payDivWrap">
+            <div class="hidden" id="payDivWrap">
               <label>Division</label>
-              <select id="payDivision" onchange="onEventOrDivisionChange()"></select>
+              <select id="payDivision" onchange="onDivisionChange()"></select>
             </div>
-            <div class="payout-detail hidden" id="payTeamWrap">
+            <div class="hidden" id="payTeamWrap">
               <label>Combined Open + AA Teams</label>
               <input type="number" id="payTeamCount" min="2" value="22" oninput="schedulePayoutQuote()" />
             </div>
           </div>
 
-          <div class="payout-detail hidden" id="payoutDetailsSection">
+          <div class="hidden" id="payoutBadgesSection">
             <div class="div-badges" id="divisionBadges"></div>
+          </div>
+
+          <div class="hidden" id="payoutDetailsSection">
             <datalist id="rosterOptions"></datalist>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
               <div id="rosterStatus" class="sub" style="margin-bottom:0;"></div>
@@ -693,8 +721,7 @@
               <p class="sub" style="margin-bottom:0;">Active 1099 threshold: <strong id="threshLabel">$2,000</strong>.</p>
             </div>
             <div class="search-bar">
-              <input type="text" id="standingsSearch" placeholder="Search last name..." oninput="renderStandings()" onkeydown="if(event.key==='Enter') jumpToPlayer()" />
-              <button class="btn btn-secondary" style="padding:7px 14px;font-size:13px;" onclick="jumpToPlayer()">Jump</button>
+              <input type="text" id="standingsSearch" placeholder="Search last name..." oninput="renderStandings()" />
             </div>
           </div>
 
@@ -866,11 +893,12 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyW0O2JHvk29efeosf5lmXXvOiQRXixfbNYhvaNnLOOdpwI3y5OL6_lVZ-B1u2rUbT_6w/exec';
     const ALL_CASH_DIVISIONS = ['Mens Open', 'Womens Open', 'Coed Open', 'Mens AA', 'Womens AA'];
+    const SURNAME_PREFIXES = ['de la', 'van der', 'van den', 'de', 'del', 'la', 'da', 'di', 'van', 'von', 'st.', 'st'];
 
     let state = { config: null, events: [], standings: [], w9: [], payouts: [], weekendState: null };
     let localSettings = JSON.parse(localStorage.getItem('nvc_settings') || '{}');
     let parsedCache = JSON.parse(localStorage.getItem('nvc_vbl_cache') || '{}');
-    let staffCompsCache = JSON.parse(localStorage.getItem('nvc_staff_comps') || '{}');
+    let staffPlayersCache = JSON.parse(localStorage.getItem('nvc_staff_players') || '{}');
     let seasonImportCache = { filesCount: 0, byDateDay: {}, unmatchedKeys: [] };
     let lastParsed = null;
     let latestQuote = null;
@@ -895,7 +923,6 @@
         : 'No VBL financial reports selected.';
     });
     applySettingsToUi();
-    populateDivisionSelect(ALL_CASH_DIVISIONS);
     updatePayoutVisibility();
     updateW9FormVisibility();
     if (savedTok) syncAll();
@@ -920,8 +947,19 @@
       const withoutNote = clean.replace(/\s*\([^)]*\)\s*$/, '').trim();
       const parts = withoutNote.split(/\s+/);
       if (parts.length <= 1) return { first: '', last: withoutNote, display: clean };
-      const last = parts.pop();
-      const first = parts.join(' ');
+
+      const lower = parts.map(p => p.toLowerCase());
+      let lastStart = parts.length - 1;
+      for (const prefix of SURNAME_PREFIXES) {
+        const pWords = prefix.split(' ');
+        const start = parts.length - 1 - pWords.length;
+        if (start > 0 && lower.slice(start, parts.length - 1).join(' ') === prefix) {
+          lastStart = start;
+          break;
+        }
+      }
+      const first = parts.slice(0, lastStart).join(' ');
+      const last = parts.slice(lastStart).join(' ');
       return { first, last, display: `${last}, ${first}` };
     }
 
@@ -959,7 +997,7 @@
       };
       localStorage.setItem('nvc_settings', JSON.stringify(localSettings));
       applySettingsToUi();
-      renderPayoutSlots(true, false);
+      if (document.getElementById('payDivision').value) renderPayoutSlots(true, false);
       closeSettings();
       showToast('Settings saved.');
     }
@@ -980,10 +1018,12 @@
         }
         updatePayoutVisibility();
         if (sel.value) {
-          populateDivisionOptionsForEvent();
-          syncCombinedTeamCountForDivision();
+          populateDivisionOptionsForEvent(false);
           renderDivisionBadges();
-          fetchPayoutQuote(true, true);
+          if (document.getElementById('payDivision').value) {
+            syncCombinedTeamCountForDivision();
+            fetchPayoutQuote(true, true);
+          }
         }
       }
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1154,12 +1194,15 @@
         document.getElementById('evIdOverride').value = getNextPredictedEventId(day);
         document.getElementById('evTeams').value = parsed.registered;
         document.getElementById('evWalkOns').value = 0;
-        document.getElementById('evStaffComps').value = 0;
+        document.getElementById('evStaffPlayers').value = 0;
         document.getElementById('evNotes').value = '';
         if (parsed.eventName) document.getElementById('evName').value = `${parsed.eventName} (${day})`;
         if (parsed.date) document.getElementById('evDate').value = parsed.date;
         document.getElementById('importedFieldsWrap').classList.remove('hidden');
-        if (day === 'SAT') document.getElementById('btnImportSun').classList.remove('hidden');
+        if (day === 'SAT') {
+          document.getElementById('btnSatRainout').classList.add('hidden');
+          document.getElementById('btnImportSun').classList.remove('hidden');
+        }
         document.getElementById('parseSummary').textContent =
           `${day}: ${parsed.registered} registered (${Object.entries(parsed.divCounts).map(([k,v]) => `${k}: ${v}`).join(', ')})`;
         showToast(`Imported ${parsed.registered} ${day} teams.`);
@@ -1175,10 +1218,12 @@
       renderW9();
       updatePayoutVisibility();
       if (document.getElementById('payEventSelect').value) {
-        populateDivisionOptionsForEvent();
-        syncCombinedTeamCountForDivision();
+        populateDivisionOptionsForEvent(false);
         renderDivisionBadges();
-        fetchPayoutQuote(true, true);
+        if (document.getElementById('payDivision').value) {
+          syncCombinedTeamCountForDivision();
+          fetchPayoutQuote(true, true);
+        }
       }
     }
 
@@ -1193,11 +1238,12 @@
       if (openEvents.length === 0) { card.classList.add('hidden'); return; }
       card.classList.remove('hidden');
       if (openEvents.some(e => /SAT/i.test(e.Event_ID))) {
+        document.getElementById('btnSatRainout').classList.add('hidden');
         document.getElementById('btnImportSun').classList.remove('hidden');
       }
       tb.innerHTML = openEvents.map(ev => `
         <tr>
-          <td class="num"><strong>${escapeAttr(ev.Event_ID || '')}</strong></td>
+          <td class="num"><button type="button" class="link-btn" onclick="jumpToPayouts('${escapeAttr(ev.Event_ID || '')}')">${escapeAttr(ev.Event_ID || '')}</button></td>
           <td class="num">${String(ev.Event_Date || '').slice(0, 10)}</td>
           <td>${escapeAttr(ev.Event_Name || '')}</td>
           <td class="num">${ev.Total_Teams || 0}</td>
@@ -1260,13 +1306,16 @@
 
     function updatePayoutVisibility() {
       const hasEv = Boolean(document.getElementById('payEventSelect').value);
+      const hasDiv = hasEv && Boolean(document.getElementById('payDivision').value);
       document.getElementById('payDivWrap').classList.toggle('hidden', !hasEv);
-      document.getElementById('payTeamWrap').classList.toggle('hidden', !hasEv);
-      document.getElementById('payoutDetailsSection').classList.toggle('hidden', !hasEv);
+      document.getElementById('payoutBadgesSection').classList.toggle('hidden', !hasEv);
+      document.getElementById('payTeamWrap').classList.toggle('hidden', !hasDiv);
+      document.getElementById('payoutDetailsSection').classList.toggle('hidden', !hasDiv);
     }
 
     function jumpToPayouts(eventId) {
       document.getElementById('payEventSelect').value = eventId;
+      document.getElementById('payDivision').value = '';
       switchTab('payouts');
     }
 
@@ -1315,12 +1364,14 @@
       return matchKey ? r[matchKey] : [];
     }
 
-    function populateDivisionSelect(divs) {
+    function populateDivisionSelect(divs, keepSelection = true) {
       const sel = document.getElementById('payDivision');
-      const prev = sel.value;
+      const prev = keepSelection ? sel.value : '';
       const list = divs.length ? divs : ALL_CASH_DIVISIONS;
-      sel.innerHTML = list.map(d => `<option value="${escapeAttr(d)}">${escapeAttr(d)}</option>`).join('');
+      sel.innerHTML = '<option value="">Select division...</option>' +
+        list.map(d => `<option value="${escapeAttr(d)}">${escapeAttr(d)}</option>`).join('');
       if (prev && list.includes(prev)) sel.value = prev;
+      else sel.value = '';
     }
 
     function getActiveDivisionsForEvent(evId) {
@@ -1335,9 +1386,9 @@
       return filtered.length ? filtered : baseDivs;
     }
 
-    function populateDivisionOptionsForEvent() {
+    function populateDivisionOptionsForEvent(keepSelection = true) {
       const evId = document.getElementById('payEventSelect').value;
-      populateDivisionSelect(getActiveDivisionsForEvent(evId));
+      populateDivisionSelect(getActiveDivisionsForEvent(evId), keepSelection);
     }
 
     function getLoggedDivisionsForEvent(evId) {
@@ -1351,6 +1402,7 @@
     function renderDivisionBadges() {
       const container = document.getElementById('divisionBadges');
       const evId = document.getElementById('payEventSelect').value;
+      if (!evId) { container.innerHTML = ''; return; }
       const activeDiv = document.getElementById('payDivision').value;
       const divs = getActiveDivisionsForEvent(evId);
       const logged = getLoggedDivisionsForEvent(evId);
@@ -1365,12 +1417,13 @@
 
     function selectDivisionFromBadge(div) {
       document.getElementById('payDivision').value = div;
-      onEventOrDivisionChange();
+      onDivisionChange();
     }
 
     function syncCombinedTeamCountForDivision() {
       const div = document.getElementById('payDivision').value;
       const evId = document.getElementById('payEventSelect').value;
+      if (!div || !evId) return;
       const entry = findCachedEntry(evId);
       if (!entry?.divCounts) return;
       const prefix = div.startsWith('Mens') ? 'Mens' : (div.startsWith('Womens') ? 'Womens' : 'Coed');
@@ -1378,12 +1431,22 @@
       if (combined > 0) document.getElementById('payTeamCount').value = combined;
     }
 
-    function onEventOrDivisionChange() {
+    function onEventChange() {
+      const evId = document.getElementById('payEventSelect').value;
+      if (evId) {
+        populateDivisionOptionsForEvent(false);
+        renderDivisionBadges();
+      } else {
+        document.getElementById('payDivision').value = '';
+      }
       updatePayoutVisibility();
-      if (!document.getElementById('payEventSelect').value) return;
-      populateDivisionOptionsForEvent();
-      syncCombinedTeamCountForDivision();
+    }
+
+    function onDivisionChange() {
+      updatePayoutVisibility();
       renderDivisionBadges();
+      if (!document.getElementById('payDivision').value) return;
+      syncCombinedTeamCountForDivision();
       fetchPayoutQuote(true, true);
     }
 
@@ -1395,8 +1458,8 @@
     async function fetchPayoutQuote(overwriteAmounts = false, clearSlots = false) {
       const tok = getToken();
       const evId = document.getElementById('payEventSelect').value;
-      if (!evId) return;
       const div = document.getElementById('payDivision').value;
+      if (!evId || !div) return;
       const openAaCount = Number(document.getElementById('payTeamCount').value || 0);
       if (!tok || openAaCount <= 0) {
         renderPayoutSlots(overwriteAmounts, clearSlots);
@@ -1420,8 +1483,8 @@
 
     function renderPayoutSlots(overwriteAmounts = false, clearSlots = false) {
       const evId = document.getElementById('payEventSelect').value;
-      if (!evId) return;
       const div = document.getElementById('payDivision').value;
+      if (!evId || !div) return;
       const isOpen = /open/i.test(div);
       const cutoff = Number(getSetting('OPEN_TWO_THIRD_CUTOFF', 6));
       const openCount = getOpenDivisionCount(evId, div);
@@ -1557,7 +1620,7 @@
       }
 
       tb.innerHTML = rows.map(r => `
-        <tr data-last="${escapeAttr(r._name.last.toLowerCase())}">
+        <tr>
           <td><strong>${escapeAttr(r._name.display)}</strong></td>
           <td class="num">${fmtMoney(r.Total_Winnings)}</td>
           <td>${r.W9_On_File === true || r.W9_On_File === 'TRUE' ? 'Yes' : 'No'}</td>
@@ -1565,15 +1628,6 @@
           <td><span class="badge ${statusClass(r.Compliance_Flag)}">${escapeAttr(r.Compliance_Flag || '')}</span></td>
         </tr>
       `).join('');
-    }
-
-    function jumpToPlayer() {
-      renderStandings();
-      const firstRow = document.querySelector('#standingsBody tr[data-last]');
-      if (!firstRow) return showToast('No matching player found.', true);
-      firstRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      firstRow.classList.add('highlight-row');
-      setTimeout(() => firstRow.classList.remove('highlight-row'), 2000);
     }
 
     function updateW9FormVisibility() {
@@ -1723,7 +1777,7 @@
       ];
       const header = [
         'Weekend_Key', 'Event_ID', 'Day', 'Event_Date', 'Event_Name',
-        'Total_Teams', 'Staff_Comp_Teams', 'Paid_Teams', 'Walk_On_Teams', 'Walk_On_Fees_Collected', 'Division_Counts',
+        'Total_Teams', 'Staff_Players', 'Paid_Teams', 'Walk_On_Teams', 'Walk_On_Fees_Collected', 'Division_Counts',
         'VBL_Gross_Amount', 'VBL_Amount_Paid', 'VBL_Refunded', 'VBL_Promo_Amount',
         'VBL_Fee', 'Affiliate_Fee', 'Stripe_Fee',
         'Season_End_Refunded', 'Delta_Refunded', 'Delta_Amount_Paid', 'Delta_Fees',
@@ -1739,8 +1793,8 @@
         const day = /SUN/i.test(ev.Event_ID) ? 'SUN' : (/SAT/i.test(ev.Event_ID) ? 'SAT' : '');
         const evDate = String(ev.Event_Date || '').slice(0, 10);
         const teams = Number(ev.Total_Teams || 0);
-        const staffComps = Number(staffCompsCache[ev.Event_ID] || 0);
-        const paidTeams = Math.max(0, teams - staffComps);
+        const staffPlayers = Number(staffPlayersCache[ev.Event_ID] || 0);
+        const paidTeams = Math.max(0, teams - (staffPlayers / 2));
         const walks = Number(ev.Walk_On_Teams || 0);
         const wFees = walks * walkFee;
         const cash = Number(ev.Total_Prize_Pool || 0);
@@ -1758,7 +1812,7 @@
 
         out.push([
           getWeekendKey(ev.Event_ID), ev.Event_ID, day, evDate, ev.Event_Name,
-          teams, staffComps, paidTeams, walks, wFees.toFixed(2), divCountStr,
+          teams, staffPlayers, paidTeams, walks, wFees.toFixed(2), divCountStr,
           (fin.gross || 0).toFixed(2), (fin.paid || 0).toFixed(2), (fin.refunded || 0).toFixed(2), (fin.promo || 0).toFixed(2),
           (fin.vblFee || 0).toFixed(2), (fin.affFee || 0).toFixed(2), (fin.stripeFee || 0).toFixed(2),
           seRefund === '' ? '' : seRefund.toFixed(2), deltaRefund, deltaPaid, deltaFees,
@@ -1798,8 +1852,8 @@
             localStorage.setItem('nvc_vbl_cache', JSON.stringify(parsedCache));
           }
           if (res.eventId) {
-            staffCompsCache[res.eventId] = Number(document.getElementById('evStaffComps').value || 0);
-            localStorage.setItem('nvc_staff_comps', JSON.stringify(staffCompsCache));
+            staffPlayersCache[res.eventId] = Number(document.getElementById('evStaffPlayers').value || 0);
+            localStorage.setItem('nvc_staff_players', JSON.stringify(staffPlayersCache));
           }
           showToast(`Saved ${res.eventId}`);
           syncAll();
@@ -1841,6 +1895,7 @@
           satRainedOut = false;
           document.getElementById('importedFieldsWrap').classList.add('hidden');
           document.getElementById('btnImportSun').classList.add('hidden');
+          document.getElementById('btnSatRainout').classList.remove('hidden');
           document.getElementById('parseSummary').textContent = 'Nothing imported yet.';
           lastParsed = null;
           showToast(`Completed ${wkKey}. Next weekend sequence: #${res.nextWeekendSeq}.`);
