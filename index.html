@@ -39,7 +39,7 @@
     h1, h2, h3, h4, .heading { font-family: 'Figtree', system-ui, sans-serif; }
     .num { font-variant-numeric: tabular-nums; }
 
-    /* App-page subtle wallpaper */
+    /* App-page subtle wallpaper + faded NVC logo watermark */
     .app-bg {
       position: relative;
       min-height: calc(100vh - 58px);
@@ -49,11 +49,24 @@
       content: '';
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: -2;
       background:
         linear-gradient(180deg, rgba(233, 237, 242, 0.88) 0%, rgba(233, 237, 242, 0.84) 100%),
         url('assets/nvc-app-hero.jpeg') center 22% / cover no-repeat;
       pointer-events: none;
+    }
+    .app-bg::after {
+      content: '';
+      position: fixed;
+      left: clamp(20px, 6vw, 96px);
+      top: clamp(110px, 18vh, 210px);
+      width: min(38vw, 420px);
+      aspect-ratio: 1 / 1;
+      z-index: -1;
+      background: url('assets/NVClogo.png') center / contain no-repeat;
+      opacity: 0.08;
+      pointer-events: none;
+      filter: grayscale(20%);
     }
 
     /* Top Bar */
