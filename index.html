@@ -206,13 +206,7 @@
       border-color: var(--blue);
       box-shadow: 0 12px 28px rgba(27, 115, 187, 0.18);
     }
-    .portal-card img {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
+    .portal-card img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
     .portal-card h3 { font-size: 18px; color: var(--ink); margin-bottom: 2px; }
     .portal-card span { font-size: 13px; color: var(--muted); }
 
@@ -286,6 +280,15 @@
       border-radius: 9px;
       margin-bottom: 16px;
     }
+    .match-preview {
+      background: #F6F8FB;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--ink);
+    }
     .hidden { display: none !important; }
 
     /* Auth Bar */
@@ -342,12 +345,7 @@
     input[readonly] { background: #F3F6FA; color: var(--navy); font-weight: 600; }
 
     /* Search box */
-    .search-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .search-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .search-bar input { width: 210px; padding: 7px 11px; font-size: 13px; }
 
     /* Division Status Badges */
@@ -724,38 +722,29 @@
         <div class="card">
           <h2>W-9 Tracker</h2>
           <div class="grid" style="margin:12px 0 14px;">
-            <div>
+            <div style="max-width:340px;">
               <label>Player Name (Flagged)</label>
-              <select id="w9Name">
+              <select id="w9Name" onchange="onW9PlayerSelect()">
                 <option value="">Select flagged player...</option>
               </select>
             </div>
-            <div>
+            <div class="w9-detail hidden" id="w9OnFileWrap">
               <label>W-9 On File?</label>
               <select id="w9OnFile">
-                <option value="true">Yes</option>
                 <option value="false">No</option>
+                <option value="true">Yes</option>
               </select>
             </div>
-            <div>
+            <div class="w9-detail hidden" id="w9StatusWrap">
               <label>Status</label>
               <select id="w9Status">
-                <option value="Cleared">Cleared</option>
-                <option value="Action Required">Action Required</option>
                 <option value="Approaching">Approaching</option>
-                <option value="Pending Review">Pending Review</option>
+                <option value="W9 Needed">W9 Needed</option>
+                <option value="Acquired">Acquired</option>
               </select>
             </div>
-            <div>
-              <label>Verified By</label>
-              <input type="text" id="w9VerifiedBy" placeholder="Staff name" />
-            </div>
-            <div>
-              <label>Notes</label>
-              <input type="text" id="w9Notes" placeholder="Optional" />
-            </div>
           </div>
-          <button class="btn btn-primary" onclick="submitW9()">Save W-9 Record</button>
+          <button class="btn btn-primary hidden" id="btnSaveW9" onclick="submitW9()">Save W-9 Record</button>
         </div>
 
         <div class="card">
@@ -764,11 +753,11 @@
             <table>
               <thead>
                 <tr>
-                  <th>Player</th><th>On File</th><th>Status</th><th>Year</th><th>Verified By</th>
+                  <th>Player</th><th>On File</th><th>Status</th><th>Year</th>
                 </tr>
               </thead>
               <tbody id="w9Body">
-                <tr><td colspan="5" style="color:var(--muted);">Connect to load W-9 records.</td></tr>
+                <tr><td colspan="4" style="color:var(--muted);">Connect to load W-9 records.</td></tr>
               </tbody>
             </table>
           </div>
@@ -784,18 +773,20 @@
               <label>Select Weekend</label>
               <select id="exportWeekendSelect"></select>
             </div>
-            <button class="btn btn-primary" onclick="exportTreasurerCsv('weekend')">Export Weekend Report</button>
+            <button class="btn btn-primary" onclick="exportTreasurerCsv('weekend')">Generate Weekend Export</button>
           </div>
         </div>
 
         <div class="card">
           <h2>Seasonal Export</h2>
-          <p class="sub">Optionally re-import fresh VolleyballLife files for the season to calculate refund and fee deltas.</p>
+          <p class="sub">Import fresh Volleyball Life financial reports for each event of the season to generate a seasonal overview report.</p>
           <div class="import-bar">
             <input type="file" id="seasonCsvFiles" accept=".csv" multiple style="max-width:340px;" />
-            <span id="seasonFilesStatus" style="font-size:13px;color:var(--muted);">No season-end files selected.</span>
+            <button class="btn btn-secondary" onclick="importSeasonCsvs()">Import</button>
+            <span id="seasonFilesStatus" style="font-size:13px;color:var(--muted);">No VBL financial reports selected.</span>
           </div>
-          <button class="btn btn-primary" onclick="exportTreasurerCsv('season')">Export Season Summary Report</button>
+          <div class="match-preview hidden" id="seasonMatchPreview"></div>
+          <button class="btn btn-primary hidden" id="btnGenerateSeasonExport" onclick="exportTreasurerCsv('season')">Generate Season Summary Export</button>
         </div>
       </section>
     </main>
@@ -880,6 +871,7 @@
     let localSettings = JSON.parse(localStorage.getItem('nvc_settings') || '{}');
     let parsedCache = JSON.parse(localStorage.getItem('nvc_vbl_cache') || '{}');
     let staffCompsCache = JSON.parse(localStorage.getItem('nvc_staff_comps') || '{}');
+    let seasonImportCache = { filesCount: 0, byDateDay: {}, unmatchedKeys: [] };
     let lastParsed = null;
     let latestQuote = null;
     let quoteTimer = null;
@@ -895,13 +887,17 @@
     });
     document.getElementById('seasonCsvFiles').addEventListener('change', ev => {
       const count = ev.target.files ? ev.target.files.length : 0;
+      seasonImportCache = { filesCount: 0, byDateDay: {}, unmatchedKeys: [] };
+      document.getElementById('seasonMatchPreview').classList.add('hidden');
+      document.getElementById('btnGenerateSeasonExport').classList.add('hidden');
       document.getElementById('seasonFilesStatus').textContent = count
-        ? `${count} file(s) ready for refund/fee comparison.`
-        : 'No season-end files selected.';
+        ? `${count} VBL financial report(s) ready to import.`
+        : 'No VBL financial reports selected.';
     });
     applySettingsToUi();
     populateDivisionSelect(ALL_CASH_DIVISIONS);
     updatePayoutVisibility();
+    updateW9FormVisibility();
     if (savedTok) syncAll();
 
     function syncTokenInputs(val) {
@@ -1502,8 +1498,8 @@
     }
 
     function statusClass(flag) {
-      if (flag === 'Cleared') return 'b-cleared';
-      if (flag === 'Action Required') return 'b-action';
+      if (flag === 'Cleared' || flag === 'Acquired') return 'b-cleared';
+      if (flag === 'Action Required' || flag === 'W9 Needed') return 'b-action';
       if (flag === 'Approaching') return 'b-approaching';
       return 'b-under';
     }
@@ -1531,7 +1527,10 @@
         return;
       }
 
-      const needW9 = state.standings.filter(r => r.Compliance_Flag === 'Action Required' || r.Compliance_Flag === 'Approaching');
+      const needW9 = state.standings.filter(r => {
+        const flag = String(r.Compliance_Flag || '');
+        return flag === 'Action Required' || flag === 'W9 Needed' || flag === 'Approaching';
+      });
       if (needW9.length > 0) {
         alertBox.textContent = `Check-In Alert: ${needW9.length} player(s) approaching or past the threshold without a W-9 on file.`;
         alertBox.classList.add('show');
@@ -1539,18 +1538,10 @@
         alertBox.classList.remove('show');
       }
 
-      let rows = state.standings.map(r => ({
-        ...r,
-        _name: splitPlayerName(r.Player_Name)
-      }));
-
+      let rows = state.standings.map(r => ({ ...r, _name: splitPlayerName(r.Player_Name) }));
       if (query) {
-        rows = rows.filter(r =>
-          r._name.last.toLowerCase().includes(query) ||
-          r._name.display.toLowerCase().includes(query)
-        );
+        rows = rows.filter(r => r._name.last.toLowerCase().includes(query) || r._name.display.toLowerCase().includes(query));
       }
-
       rows.sort((a, b) => {
         if (standingsSort.field === 'winnings') {
           const diff = Number(a.Total_Winnings || 0) - Number(b.Total_Winnings || 0);
@@ -1585,22 +1576,48 @@
       setTimeout(() => firstRow.classList.remove('highlight-row'), 2000);
     }
 
+    function updateW9FormVisibility() {
+      const selected = Boolean(document.getElementById('w9Name').value);
+      document.getElementById('w9OnFileWrap').classList.toggle('hidden', !selected);
+      document.getElementById('w9StatusWrap').classList.toggle('hidden', !selected);
+      document.getElementById('btnSaveW9').classList.toggle('hidden', !selected);
+    }
+
+    function onW9PlayerSelect() {
+      updateW9FormVisibility();
+      const name = document.getElementById('w9Name').value;
+      if (!name) return;
+      const standing = (state.standings || []).find(r => String(r.Player_Name || '').trim() === name);
+      const existing = (state.w9 || []).find(r => String(r.Player_Name || '').trim() === name);
+      const onFile = existing ? (existing.W9_On_File === true || existing.W9_On_File === 'TRUE') : false;
+      document.getElementById('w9OnFile').value = onFile ? 'true' : 'false';
+      const flag = String(standing?.Compliance_Flag || existing?.W9_Status || '');
+      if (flag === 'Action Required' || flag === 'W9 Needed') {
+        document.getElementById('w9Status').value = 'W9 Needed';
+      } else if (flag === 'Acquired') {
+        document.getElementById('w9Status').value = 'Acquired';
+      } else {
+        document.getElementById('w9Status').value = 'Approaching';
+      }
+    }
+
     function renderW9() {
       const sel = document.getElementById('w9Name');
       const prev = sel.value;
       const flagged = (state.standings || []).filter(r => {
-        const onFile = r.W9_On_File === true || r.W9_On_File === 'TRUE';
         const flag = String(r.Compliance_Flag || '');
-        return !onFile || flag === 'Action Required' || flag === 'Approaching';
+        return flag === 'Action Required' || flag === 'W9 Needed' || flag === 'Approaching';
       });
       const names = [...new Set(flagged.map(r => String(r.Player_Name || '').trim()).filter(Boolean))];
       sel.innerHTML = '<option value="">Select flagged player...</option>' +
         names.map(n => `<option value="${escapeAttr(n)}">${escapeAttr(n)}</option>`).join('');
       if (prev && names.includes(prev)) sel.value = prev;
+      else sel.value = '';
+      updateW9FormVisibility();
 
       const tb = document.getElementById('w9Body');
       if (!state.w9 || state.w9.length === 0) {
-        tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No W-9 records yet.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">No W-9 records yet.</td></tr>';
         return;
       }
       tb.innerHTML = state.w9.map(r => `
@@ -1609,12 +1626,11 @@
           <td>${r.W9_On_File === true || r.W9_On_File === 'TRUE' ? 'Yes' : 'No'}</td>
           <td><span class="badge ${statusClass(r.W9_Status)}">${escapeAttr(r.W9_Status || '')}</span></td>
           <td class="num">${r.Tax_Year_Received || ''}</td>
-          <td>${escapeAttr(r.Verified_By || '')}</td>
         </tr>
       `).join('');
     }
 
-    // ---------- TREASURER EXPORT ----------
+    // ---------- TREASURER EXPORT + TWO-STEP SEASON MATCH PREVIEW ----------
     function csvEsc(v) {
       const s = String(v === undefined || v === null ? '' : v);
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -1651,19 +1667,42 @@
       return out;
     }
 
-    async function readFreshSeasonCsvs() {
+    async function importSeasonCsvs() {
       const files = [...(document.getElementById('seasonCsvFiles').files || [])];
+      if (!files.length) return showToast('Choose one or more VBL financial reports first.', true);
+
       const byDateDay = {};
+      const parsedKeys = new Set();
       for (const file of files) {
         const text = await file.text();
         for (const day of ['SAT', 'SUN']) {
           const parsed = extractVblStatsFromText(text, day);
           if (parsed && parsed.registered > 0 && parsed.date) {
-            byDateDay[`${parsed.date}|${day}`] = parsed.fin;
+            const key = `${parsed.date}|${day}`;
+            byDateDay[key] = parsed.fin;
+            parsedKeys.add(key);
           }
         }
       }
-      return byDateDay;
+
+      const eventKeys = new Set((state.events || []).map(ev => {
+        const day = /SUN/i.test(ev.Event_ID) ? 'SUN' : (/SAT/i.test(ev.Event_ID) ? 'SAT' : '');
+        const evDate = String(ev.Event_Date || '').slice(0, 10);
+        return (evDate && day) ? `${evDate}|${day}` : '';
+      }).filter(Boolean));
+
+      const matchedCount = [...eventKeys].filter(k => byDateDay[k]).length;
+      const unmatchedKeys = [...parsedKeys].filter(k => !eventKeys.has(k));
+
+      seasonImportCache = { filesCount: files.length, byDateDay, unmatchedKeys };
+      const preview = document.getElementById('seasonMatchPreview');
+      preview.classList.remove('hidden');
+      preview.innerHTML = `
+        <strong>Match Preview:</strong> Matched <strong>${matchedCount}</strong> of <strong>${eventKeys.size}</strong> logged tournament days across <strong>${files.length}</strong> file(s).
+        ${unmatchedKeys.length ? `<div style="color:var(--amber-ink);margin-top:4px;">Unmatched in sheet: ${escapeAttr(unmatchedKeys.join(', '))}</div>` : ''}
+      `;
+      document.getElementById('btnGenerateSeasonExport').classList.remove('hidden');
+      showToast(`Imported ${files.length} report(s).`);
     }
 
     async function exportTreasurerCsv(scope) {
@@ -1674,7 +1713,7 @@
         ? state.events.filter(e => getWeekendKey(e.Event_ID) === wkKey)
         : state.events;
       if (rows.length === 0) return showToast('No matching rows for export.', true);
-      const freshMap = scope === 'season' ? await readFreshSeasonCsvs() : {};
+      const freshMap = scope === 'season' ? (seasonImportCache.byDateDay || {}) : {};
 
       const divHeaders = [
         'MO_1st','MO_2nd','MO_3rd_A','MO_3rd_B','MO_Subtotal',
@@ -1687,7 +1726,7 @@
         'Total_Teams', 'Staff_Comp_Teams', 'Paid_Teams', 'Walk_On_Teams', 'Walk_On_Fees_Collected', 'Division_Counts',
         'VBL_Gross_Amount', 'VBL_Amount_Paid', 'VBL_Refunded', 'VBL_Promo_Amount',
         'VBL_Fee', 'Affiliate_Fee', 'Stripe_Fee',
-        'Season_End_Refunded', 'Delta_Refunded',
+        'Season_End_Refunded', 'Delta_Refunded', 'Delta_Amount_Paid', 'Delta_Fees',
         ...divHeaders,
         'Cash_Payouts_Total', 'Net_Cash_After_Payouts',
         'Closeout_Status', 'Closed_By', 'Closed_At', 'Notes'
@@ -1711,6 +1750,10 @@
         const freshFin = freshMap[`${evDate}|${day}`];
         const seRefund = freshFin ? Number(freshFin.refunded || 0) : '';
         const deltaRefund = freshFin ? (Number(freshFin.refunded || 0) - Number(fin.refunded || 0)).toFixed(2) : '';
+        const deltaPaid = freshFin ? (Number(freshFin.paid || 0) - Number(fin.paid || 0)).toFixed(2) : '';
+        const initFees = Number(fin.vblFee || 0) + Number(fin.affFee || 0) + Number(fin.stripeFee || 0);
+        const freshFees = freshFin ? (Number(freshFin.vblFee || 0) + Number(freshFin.affFee || 0) + Number(freshFin.stripeFee || 0)) : 0;
+        const deltaFees = freshFin ? (freshFees - initFees).toFixed(2) : '';
         const netCash = ((fin.paid || 0) - (fin.vblFee || 0) - (fin.affFee || 0) - (fin.stripeFee || 0) + wFees) - cash;
 
         out.push([
@@ -1718,7 +1761,7 @@
           teams, staffComps, paidTeams, walks, wFees.toFixed(2), divCountStr,
           (fin.gross || 0).toFixed(2), (fin.paid || 0).toFixed(2), (fin.refunded || 0).toFixed(2), (fin.promo || 0).toFixed(2),
           (fin.vblFee || 0).toFixed(2), (fin.affFee || 0).toFixed(2), (fin.stripeFee || 0).toFixed(2),
-          seRefund === '' ? '' : seRefund.toFixed(2), deltaRefund,
+          seRefund === '' ? '' : seRefund.toFixed(2), deltaRefund, deltaPaid, deltaFees,
           ...divHeaders.map(h => divCols[h].toFixed(2)),
           cash.toFixed(2), netCash.toFixed(2),
           ev.Closeout_Status || 'Open', ev.Closed_By || '', ev.Closed_At || '', ev.Notes || ''
@@ -1846,10 +1889,15 @@
           playerName,
           w9OnFile: document.getElementById('w9OnFile').value === 'true',
           w9Status: document.getElementById('w9Status').value,
-          verifiedBy: document.getElementById('w9VerifiedBy').value.trim(),
-          notes: document.getElementById('w9Notes').value.trim(),
+          verifiedBy: 'Staff',
+          notes: '',
         });
-        if (res) { showToast(`${res.updated ? 'Updated' : 'Added'} W-9 for ${res.playerName}.`); syncAll(); }
+        if (res) {
+          document.getElementById('w9Name').value = '';
+          updateW9FormVisibility();
+          showToast(`${res.updated ? 'Updated' : 'Added'} W-9 for ${res.playerName}.`);
+          syncAll();
+        }
       } catch (err) { showToast(err.message, true); }
     }
   </script>
